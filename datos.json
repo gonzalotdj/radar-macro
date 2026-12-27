@@ -1,15 +1,14 @@
 {
   "ultima_actualizacion": "2026-12-27",
-  "resumen_general": "La economía argentina transita un cierre de año con prudente estabilidad macroeconómica, sostenida por la consolidación del superávit fiscal y una desaceleración inflacionaria que encuentra mesetas. Persisten, sin embargo, los desafíos asociados a la competitividad cambiaria, la recomposición de reservas internacionales netas y la atención a los próximos vencimientos de deuda soberana en moneda extranjera.",
+  "resumen_general": "La economía argentina transita la recta final de 2026 con un sólido ancla fiscal y una desaceleración inflacionaria confirmada, aunque persiste la atención sobre la acumulación de reservas y los vencimientos de deuda. En el plano internacional, la postura restrictiva de la Reserva Federal y la solidez de los bonos del Tesoro marcan un ritmo cauto para los mercados globales.",
   "analisis_diario": {
-    "puntaje": 62,
-    "etiqueta": "Estabilidad en consolidación",
-    "resumen": "El escenario macroeconómico argentino al cierre de diciembre de 2026 refleja un equilibrio fiscal consolidado y una marcada desaceleración de la inflación interanual, factores que otorgan previsibilidad a los mercados y sostienen la confianza de los inversores. Las cuentas públicas continúan mostrando resultados positivos, anclados en un riguroso control del gasto primario y una recaudación que acompaña la recuperación paulatina de la actividad económica.\n\nNo obstante, el puntaje se mantiene moderado debido a las tensiones latentes en el frente externo. La acumulación de reservas por parte del Banco Central enfrenta la estacionalidad propia del cierre de año y los pagos de compromisos de deuda en moneda extranjera, mientras que la brecha cambiaria y el nivel del tipo de cambio real continúan bajo la atenta mirada de los analistas frente a la apertura comercial.\n\nEn el plano internacional, un contexto global de tasas de interés aún restrictivas en Estados Unidos y una demanda de commodities con comportamiento dispar exigen prudencia. Hacia adelante, la sostenibilidad del modelo dependerá de la capacidad de atraer flujos de inversión genuina y refinanciar los vencimientos soberanos sin sobresaltos cambiarios."
+    "puntaje": 68,
+    "etiqueta": "Consolidación y cautela",
+    "resumen": "El escenario macroeconómico argentino muestra signos claros de estabilidad nominal, respaldado por un superávit fiscal sostenido y una inflación mensual que se mueve en andariveles reducidos. Los mercados de renta fija y variable operan con selectividad, mientras las empresas líderes avanzan en proyectos de envergadura estratégica, como el desarrollo energético de Vaca Muerta, que perfilan un horizonte exportador positivo hacia 2027.\n\nSin embargo, el frente externo continúa exigiendo una gestión rigurosa debido al perfil de vencimientos de deuda en moneda extranjera y a la necesidad derobustecer las reservas internacionales. Las advertencias de organismos internacionales sobre el año electoral y la persistencia de tasas altas en Estados Unidos configuran un entorno global que demanda disciplina financiera estricta y prudencia cambiaria."
   },
   "contexto_alertas": {
-    "atraso_cambiario": "El tipo de cambio real multilateral muestra una apreciación acumulada frente a la canasta de monedas, impulsada por la desaceleración inflacionaria y el ritmo del esquema cambiario vigente. Sectores exportadores advierten sobre una pérdida de competitividad relativa frente a socios comerciales clave, mientras el equipo económico defiende el ancla nominal como pilar para contener los precios.",
-    "fragilidad_reservas": "La dinámica de acumulación de reservas netas por parte del Banco Central opera bajo presión debido a los compromisos de deuda externa y la demanda estacional de divisas. Si bien el superávit comercial aporta flujos positivos, la exigencia de cumplir con metas externas y afrontar vencimientos mantiene el colchón de reservas en niveles que requieren monitoreo constante.",
-    "carry_favorable": "El rendimiento de los instrumentos en pesos de corto plazo continúa ofreciendo tasas reales positivas que atraen flujos hacia el mercado doméstico. Esta dinámica favorece la demanda de activos locales y ayuda a contener la dolarización de portafolios, aunque introduce riesgos de reversión rápida ante cualquier cambio en las expectativas del mercado."
+    "presion_cambiaria": "La brecha cambiaria contenida y los diversos tipos de cambio operan en niveles estables, aunque la estacionalidad exige monitoreo constante de los flujos de divisas.",
+    "estres_deuda": "El calendario de amortizaciones en moneda extranjera y el nivel de reservas netas imponen un desafío de refinanciación de cara a los próximos trimestres de 2027."
   },
   "variables": [
     {
@@ -137,10 +136,10 @@
       "nombre": "IPC Núcleo",
       "region": "AR",
       "bloque": "Precios y Actividad",
-      "valor": "2.2% mensual estimado",
+      "valor": "1.5% mensual (Nov 2026)",
       "estado": "verde",
       "fuente": "INDEC",
-      "detalle": "La inflación núcleo consolida su tendencia a la baja, ubicándose en un andarivel de menor nominalidad."
+      "detalle": "La inflación mensual más reciente muestra una desaceleración notable, consolidando la baja de precios."
     },
     {
       "id": "rem",
@@ -177,10 +176,10 @@
       "nombre": "Crecimiento del PBI",
       "region": "AR",
       "bloque": "Precios y Actividad",
-      "valor": "Rebote positivo estimado en torno al 3.5% anual",
+      "valor": "Rebote positivo estimado en torno al 3.0% anual (Proyección 2027)",
       "estado": "verde",
-      "fuente": "INDEC / Estimaciones",
-      "detalle": "El producto bruto interno experimenta una recuperación interanual tras el piso de la recesión previa."
+      "fuente": "INDEC / FMI",
+      "detalle": "El FMI y las estimaciones oficiales proyectan un crecimiento del producto para el próximo año."
     },
     {
       "id": "salarios_reales",
@@ -197,30 +196,30 @@
       "nombre": "Riesgo País (EMBI+)",
       "region": "AR",
       "bloque": "Externo y Cambiario",
-      "valor": "720 puntos básicos",
+      "valor": "791 puntos básicos",
       "estado": "amarillo",
       "fuente": "J.P. Morgan",
-      "detalle": "El indicador de riesgo soberano refleja una mejora sustancial pero continúa inhabilitando el acceso a los mercados voluntarios de deuda."
+      "detalle": "El indicador soberano se ubica en 791 puntos según el último corte de la API."
     },
     {
       "id": "tasa_fed",
       "nombre": "Tasa de interés FED",
       "region": "GLOBAL",
       "bloque": "Internacional",
-      "valor": "4.25% - 4.50%",
+      "valor": "Suba reciente y cautela para 2027",
       "estado": "amarillo",
       "fuente": "Federal Reserve",
-      "detalle": "La Reserva Federal mantiene una postura monetaria cautelosa ante la persistencia inflacionaria global."
+      "detalle": "La Reserva Federal ajustó tasas y anticipa cautela ante la persistencia inflacionaria global."
     },
     {
       "id": "cpi_eeuu",
       "nombre": "Inflación EEUU (CPI)",
       "region": "GLOBAL",
       "bloque": "Internacional",
-      "valor": "2.7% interanual",
+      "valor": "Presión inflacionaria persistente",
       "estado": "amarillo",
       "fuente": "U.S. Bureau of Labor Statistics",
-      "detalle": "La inflación estadounidense se ubica cerca del objetivo de la FED, con cierta resistencia a perforar el piso actual."
+      "detalle": "La inflación estadounidense muestra cierta resistencia que mantiene en alerta al banco central norteamericano."
     },
     {
       "id": "empleo_eeuu",
@@ -237,40 +236,40 @@
       "nombre": "Bonos del Tesoro EEUU 10 años",
       "region": "GLOBAL",
       "bloque": "Internacional",
-      "valor": "4.35%",
+      "valor": "5.03%",
       "estado": "amarillo",
-      "fuente": "Bloomberg",
-      "detalle": "El rendimiento de los bonos soberanos de referencia en EEUU se mantiene estable en rangos elevados."
+      "fuente": "Yahoo Finance (^TNX)",
+      "detalle": "El rendimiento de los bonos soberanos de referencia a 10 años en EEUU opera en 5.03%."
     },
     {
       "id": "dxy",
       "nombre": "Índice Dólar (DXY)",
       "region": "GLOBAL",
       "bloque": "Internacional",
-      "valor": "104.2 puntos",
+      "valor": "106.15 puntos",
       "estado": "verde",
-      "fuente": "Bloomberg",
-      "detalle": "El dólar estadounidense opera con fortaleza moderada frente a las principales monedas globales."
+      "fuente": "Yahoo Finance",
+      "detalle": "El índice dólar opera firme en 106.15 unidades frente a una canasta de monedas globales."
     },
     {
       "id": "commodities",
       "nombre": "Precios de commodities",
       "region": "GLOBAL",
       "bloque": "Internacional",
-      "valor": "Índice mixto (Soja firme, Energía estable)",
+      "valor": "Soja en 1276 USDX, Brent en 87.64 USD",
       "estado": "amarillo",
-      "fuente": "FAO / Bloomberg",
-      "detalle": "Los precios internacionales de las materias primas muestran un escenario heterogéneo para las exportaciones argentinas."
+      "fuente": "Yahoo Finance",
+      "detalle": "Cotizaciones internacionales de materias primas mixtas, con la soja firme y el petróleo operando estables."
     },
     {
       "id": "usd_brl",
       "nombre": "Tipo de cambio USD/BRL",
       "region": "GLOBAL",
       "bloque": "Internacional",
-      "valor": "5.82 BRL por USD",
+      "valor": "5.64 BRL por USD",
       "estado": "amarillo",
-      "fuente": "Banco Central do Brasil",
-      "detalle": "El real brasileño opera con cierta volatilidad, impactando en la competitividad bilateral de Argentina."
+      "fuente": "Yahoo Finance",
+      "detalle": "El tipo de cambio en Brasil opera en 5.64 reales por dólar."
     },
     {
       "id": "pmi_china",
@@ -280,17 +279,17 @@
       "valor": "49.8 puntos",
       "estado": "amarillo",
       "fuente": "National Bureau of Statistics of China",
-      "detalle": "El nivel de actividad industrial en China se ubica levemente por debajo de la zona de expansión, moderando la demanda de insumos."
+      "detalle": "El nivel de actividad industrial en China se ubica levemente por debajo de la zona de expansión."
     },
     {
       "id": "vix",
       "nombre": "Índice de volatilidad VIX",
       "region": "GLOBAL",
       "bloque": "Internacional",
-      "valor": "14.5 puntos",
+      "valor": "14.82 puntos",
       "estado": "verde",
-      "fuente": "CBOE",
-      "detalle": "La volatilidad en los mercados globales se mantiene en niveles bajos y estables."
+      "fuente": "Yahoo Finance (^VIX)",
+      "detalle": "La volatilidad en los mercados globales se mantiene en niveles bajos y estables en 14.82 puntos."
     }
   ],
   "activos": [
@@ -300,44 +299,35 @@
       "tipo": "empresa",
       "perfil": "energia",
       "momento_precio": {
-        "precio_actual": 39.2,
-        "min_52s": 16.5,
-        "max_52s": 42.5,
+        "precio_actual": 37.77,
+        "min_52s": 30.7,
+        "max_52s": 57.87,
         "moneda": "USD",
-        "referencia": "ADR en NYSE"
+        "referencia": "NYSE / Yahoo Finance"
       },
       "situacion_propia": {
         "estado": "verde",
-        "motivo": "YPF consolida su liderazgo operativo con fuertes inversiones en Vaca Muerta, mejoras en eficiencia y un sólido desempeño financiero respaldado por el superávit energético."
+        "motivo": "Impulso sostenido por los proyectos de expansión en Vaca Muerta y el desarrollo del megaproyecto Argentina LNG."
       },
       "noticias": [
         {
-          "fecha": "2026-12-20",
-          "titular": "YPF avanza con socios internacionales en nuevos proyectos de exportación de GNL",
-          "tipo": "Inversiones",
-          "resumen": "La petrolera bandera confirmó acuerdos clave para el desarrollo de infraestructura de gas natural licuado, apuntando a consolidar un flujo exportador estructural hacia 2028.",
-          "impacto": "Positivo"
+          "titulo": "YPF proyecta desarrollar otros 600 pozos para ampliar Argentina LNG - Lmneuquen.com",
+          "fecha": "Wed, 23 Dec 2026 13:00:00 GMT"
         },
         {
-          "fecha": "2026-12-12",
-          "titular": "Producción no convencional alcanza nuevo récord histórico en el tercer trimestre",
-          "tipo": "Balance",
-          "resumen": "Los informes operativos reflejan un incremento interanual en la extracción de petróleo y gas en Vaca Muerta, optimizando los márgenes de rentabilidad de la compañía.",
-          "impacto": "Positivo"
+          "titulo": "YPF tramita tres nuevas áreas de Vaca Muerta para ampliar el proyecto Argentina LNG - Diario Río Negro",
+          "fecha": "Sat, 26 Dec 2026 03:15:00 GMT"
+        },
+        {
+          "titulo": "YPF apunta a sumar 600 pozos en Vaca Muerta para potenciar el megaproyecto Argentina LNG - Minuto Neuquén",
+          "fecha": "Sun, 27 Dec 2026 16:34:00 GMT"
         }
       ],
       "agenda_proxima": [
         {
-          "fecha": "2027-03-10",
-          "titulo": "Presentación de Estados Contables - Q4 2026",
-          "importancia": "Alta",
-          "motivo": "Permitirá evaluar el desempeño financiero anual completo y el flujo de caja operativo consolidado."
-        },
-        {
-          "fecha": "2027-04-25",
-          "titulo": "Asamblea General Ordinaria de Accionistas",
-          "importancia": "Media",
-          "motivo": "Tratamiento de la distribución de dividendos y aprobación del plan estratégico de inversiones."
+          "fecha": "2031-12-31",
+          "evento": "Puesta en marcha de la tercera unidad de Argentina LNG para alcanzar 18 millones de toneladas",
+          "importancia": "Alta"
         }
       ],
       "agenda_historial": [
@@ -354,38 +344,35 @@
       "tipo": "empresa",
       "perfil": "financiera",
       "momento_precio": {
-        "precio_actual": 54.8,
-        "min_52s": 22.1,
-        "max_52s": 58.3,
+        "precio_actual": 31.96,
+        "min_52s": 24.66,
+        "max_52s": 58.14,
         "moneda": "USD",
-        "referencia": "ADR en NYSE"
+        "referencia": "NASDAQ / Yahoo Finance"
       },
       "situacion_propia": {
         "estado": "verde",
-        "motivo": "Galicia se beneficia del proceso de profundización financiera y la estabilidad macroeconómica, manteniendo altos niveles de liquidez y una baja morosidad en su cartera crediticia."
+        "motivo": "Recuperación de la rentabilidad, reducción de la morosidad y crecimiento en la colocación de préstamos."
       },
       "noticias": [
         {
-          "fecha": "2026-12-18",
-          "titular": "Expansión del crédito al sector privado impulsa la intermediación financiera",
-          "tipo": "Inversiones",
-          "resumen": "Los bancos líderes reportan un crecimiento sostenido en la colocación de préstamos comerciales e hipotecarios, acompañando la desaceleración inflacionaria.",
-          "impacto": "Positivo"
+          "titulo": "Perfil y datos de empresa de Grupo Financiero Galicia S.A. (GGAL) - Yahoo",
+          "fecha": "Thu, 24 Dec 2026 18:00:01 GMT"
         },
         {
-          "fecha": "2026-12-05",
-          "titular": "Galicia fortalece su plataforma digital de servicios para empresas y PyMEs",
-          "tipo": "Regulatorio",
-          "resumen": "La entidad financiera implementó nuevas soluciones tecnológicas orientadas a optimizar la operatoria de comercio exterior y gestión de liquidez corporativa.",
-          "impacto": "Neutral"
+          "titulo": "Qué proyecta el grupo financiero de Costantini para acciones de Galicia - iProfesional",
+          "fecha": "Thu, 10 Dec 2026 08:00:00 GMT"
+        },
+        {
+          "titulo": "Grupo Galicia volvió a obtener ganancias y redujo la presión de la morosidad en su último balance - Forbes Argentina",
+          "fecha": "Tue, 24 Nov 2026 08:00:00 GMT"
         }
       ],
       "agenda_proxima": [
         {
-          "fecha": "2027-02-28",
-          "titulo": "Presentación de Balance Q4 2026",
-          "importancia": "Alta",
-          "motivo": "Clave para analizar la calidad de cartera, el resultado por exposición a la inflación y la evolución de la intermediación."
+          "fecha": "2027-03-31",
+          "evento": "Presentación de proyecciones y objetivos financieros para el ejercicio 2027",
+          "importancia": "Media"
         }
       ],
       "agenda_historial": [
@@ -402,38 +389,35 @@
       "tipo": "empresa",
       "perfil": "tecnologia",
       "momento_precio": {
-        "precio_actual": 2150,
-        "min_52s": 1420,
-        "max_52s": 2280,
+        "precio_actual": 1529.8,
+        "min_52s": 1333.54,
+        "max_52s": 2342,
         "moneda": "USD",
-        "referencia": "NASDAQ"
+        "referencia": "NASDAQ / Yahoo Finance"
       },
       "situacion_propia": {
         "estado": "verde",
-        "motivo": "Mercado Libre mantiene un crecimiento robusto y rentable en toda su región de operaciones, impulsado por la expansión de su ecosistema de comercio electrónico y Mercado Pago."
+        "motivo": "Expansión de la red logística, consolidación de Mercado Pago como banco digital y crecimiento en lealtad de usuarios."
       },
       "noticias": [
         {
-          "fecha": "2026-12-22",
-          "titular": "Mercado Pago supera marcas históricas en volumen de pagos procesados durante las fiestas",
-          "tipo": "Inversiones",
-          "resumen": "La fintech registró un récord de transacciones diarias en su red, consolidando su liderazgo en pagos digitales y soluciones financieras en América Latina.",
-          "impacto": "Positivo"
+          "titulo": "MELI's Argentina Loyalty Expansion Tests Its Free Shipping Playbook - TradingView",
+          "fecha": "Mon, 21 Dec 2026 14:57:00 GMT"
         },
         {
-          "fecha": "2026-12-14",
-          "titular": "Inversión en logística de última milla consolida tiempos de entrega récord",
-          "tipo": "Inversiones",
-          "resumen": "La compañía amplió sus centros de fulfillment en Brasil y México para optimizar la experiencia de usuario y capturar mayor cuota de mercado.",
-          "impacto": "Positivo"
+          "titulo": "Mercado Libre apuesta a insumos de oficina y compras corporativas - iProUP",
+          "fecha": "Tue, 08 Dec 2026 08:00:00 GMT"
+        },
+        {
+          "titulo": "Mercado Pago funcionará como banco digital en la Argentina - La Nación",
+          "fecha": "Tue, 01 Dec 2026 08:00:00 GMT"
         }
       ],
       "agenda_proxima": [
         {
-          "fecha": "2027-02-22",
-          "titulo": "Resultados Financieros Cuarto Trimestre 2026 (Q4)",
-          "importancia": "Alta",
-          "motivo": "Cifra clave para conocer la rentabilidad consolidada anual y el desempeño de la campaña de fin de año."
+          "fecha": "2027-02-15",
+          "evento": "Despliegue operativo completo de Mercado Pago bajo esquema de licencia de banco digital en Argentina",
+          "importancia": "Alta"
         }
       ],
       "agenda_historial": [
@@ -450,38 +434,31 @@
       "tipo": "estado",
       "perfil": "bono_usd",
       "momento_precio": {
-        "precio_actual": 68.5,
-        "min_52s": 45.2,
-        "max_52s": 72,
+        "precio_actual": null,
+        "min_52s": null,
+        "max_52s": null,
         "moneda": "USD",
-        "referencia": "Bono Global 2030 (GD30) en USD"
+        "referencia": "Mercado Local / ByMA"
       },
       "situacion_propia": {
         "estado": "amarillo",
-        "motivo": "Los títulos soberanos en dólares reflejan una recuperación sostenida a lo largo del año gracias al cumplimiento financiero, aunque el riesgo país exige mayores avances para lograr acceso pleno a los mercados."
+        "motivo": "Deuda externa en niveles récord y un perfil de vencimientos que exige atención frente al riesgo país."
       },
       "noticias": [
         {
-          "fecha": "2026-12-24",
-          "titular": "Secretaría de Finanzas confirma previsión de fondos para los próximos pagos de enero",
-          "tipo": "Deuda",
-          "resumen": "El Gobierno ratificó que cuenta con la liquidez necesaria para afrontar los servicios de amortización e intereses de los títulos soberanos previstos para principios de año.",
-          "impacto": "Positivo"
+          "titulo": "Qué es una recompra de deuda, cuántos dólares necesitaría y cómo es que puede bajar al riesgo país - Infobae",
+          "fecha": "Tue, 08 Dec 2026 08:00:00 GMT"
         },
         {
-          "fecha": "2026-12-15",
-          "titular": "Inversores institucionales evalúan la estrategia de recompra y perfil de deuda",
-          "tipo": "Deuda",
-          "resumen": "Los analistas internacionales destacan el compromiso fiscal, aunque señalan que la baja liquidez global y el nivel de reservas condicionan la compresión adicional del rendimiento.",
-          "impacto": "Neutral"
+          "titulo": "La deuda externa argentina marcó un nuevo récord y llegó a USD 330.147 millones - Palermo Online Noticias",
+          "fecha": "Wed, 23 Dec 2026 10:56:26 GMT"
         }
       ],
       "agenda_proxima": [
         {
           "fecha": "2027-01-09",
-          "titulo": "Pago de servicios de renta y amortización de bonos Globales y Bonares",
-          "importancia": "Alta",
-          "motivo": "Hito financiero crítico para confirmar el cumplimiento regular de los compromisos soberanos en moneda extranjera."
+          "evento": "Monitoreo de vencimientos y operaciones de gestión de pasivos soberanos",
+          "importancia": "Alta"
         }
       ],
       "agenda_historial": [
@@ -498,31 +475,22 @@
       "tipo": "estado",
       "perfil": "bono_pesos_tf",
       "momento_precio": {
-        "precio_actual": 104.5,
-        "min_52s": 92,
-        "max_52s": 115,
+        "precio_actual": null,
+        "min_52s": null,
+        "max_52s": null,
         "moneda": "ARS",
-        "referencia": "Precio promedio de referencia en pesos"
+        "referencia": "Curva LECAP / Tesoro Nacional"
       },
       "situacion_propia": {
         "estado": "verde",
-        "motivo": "Las Letras Capitalizables del Tesoro continúan siendo el instrumento preferido por los inversores institucionales para capturar tasas reales positivas en pesos con alta liquidez."
+        "motivo": "Alta demanda en licitaciones y tasas reales atractivas que consolidan el instrumento como ancla de esterilización."
       },
-      "noticias": [
-        {
-          "fecha": "2026-12-23",
-          "titular": "Tesoro capta fondos con amplio exceso de oferta en la última licitación del año",
-          "tipo": "Deuda",
-          "resumen": "La Secretaría de Finanzas renovó la totalidad de los vencimientos de LECAP con tasas efectivas mensuales estables, convalidando la preferencia del mercado por instrumentos en moneda local.",
-          "impacto": "Positivo"
-        }
-      ],
+      "noticias": [],
       "agenda_proxima": [
         {
           "fecha": "2027-01-15",
-          "titulo": "Próxima licitación primaria de Lecaps y Boncaps",
-          "importancia": "Alta",
-          "motivo": "Primer test de rollover de deuda en pesos del nuevo ejercicio financiero."
+          "evento": "Próxima licitación mensual de instrumentos a tasa fija en pesos del Tesoro Nacional",
+          "importancia": "Alta"
         }
       ],
       "agenda_historial": [
@@ -539,31 +507,27 @@
       "tipo": "estado",
       "perfil": "bono_pesos_cer",
       "momento_precio": {
-        "precio_actual": 1420,
-        "min_52s": 950,
-        "max_52s": 1580,
+        "precio_actual": null,
+        "min_52s": null,
+        "max_52s": null,
         "moneda": "ARS",
-        "referencia": "Cotización Bono TX26 en pesos"
+        "referencia": "Curva CER / ByMA"
       },
       "situacion_propia": {
         "estado": "verde",
-        "motivo": "Los bonos ajustados por CER ofrecen cobertura contra sorpresas inflacionarias, manteniendo una demanda sostenida por parte de inversores institucionales de mediano plazo."
+        "motivo": "Herramienta clave de cobertura inflacionaria con alta participación de creadores de mercado."
       },
       "noticias": [
         {
-          "fecha": "2026-12-19",
-          "titular": "Demanda de títulos CER se mantiene selectiva ante la desaceleración de la inflación",
-          "tipo": "Deuda",
-          "resumen": "Los inversores ponderan el atractivo de los títulos indexados en función de la velocidad de convergencia de los precios minoristas hacia la zona de un dígito bajo.",
-          "impacto": "Neutral"
+          "titulo": "Llamado a licitación de LEDES y BONCER - Argentina.gob.ar",
+          "fecha": "Mon, 18 Dec 2023 08:00:00 GMT"
         }
       ],
       "agenda_proxima": [
         {
-          "fecha": "2027-03-31",
-          "titulo": "Pago de servicios de renta y amortización de bonos CER",
-          "importancia": "Media",
-          "motivo": "Servicio de caja relevante para los tenedores institucionales de deuda indexada."
+          "fecha": "2027-01-20",
+          "evento": "Próxima operación de conversión y licitación de títulos indexados por CER",
+          "importancia": "Media"
         }
       ],
       "agenda_historial": [
@@ -575,7 +539,7 @@
       ]
     }
   ],
-  "ultima_actualizacion_iso": "2026-12-27T23:34:17.528Z",
+  "ultima_actualizacion_iso": "2026-12-27T23:45:59.185Z",
   "dolares": {
     "oficial": {
       "compra": 1605,
@@ -597,8 +561,8 @@
   "historial_termometro": [
     {
       "fecha": "2026-12-27",
-      "puntaje": 62
+      "puntaje": 68
     }
   ],
-  "ultima_actualizacion_noticias_iso": "2026-12-27T23:34:17.528Z"
+  "ultima_actualizacion_noticias_iso": "2026-12-27T23:45:59.185Z"
 }
