@@ -1,0 +1,34 @@
+name: Actualizar Radar Macro
+
+on:
+  schedule:
+    # 11:00, 13:00, 15:00 y 18:00 UTC = 08:00, 10:00, 12:00 y 15:00 hs (Argentina)
+    - cron: '0 11,13,15,18 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Ejecutar script de actualización
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/actualizar.mjs
+
+      - name: Guardar cambios en datos.json
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add datos.json
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Actualización automática de datos macro y radar" && git push)
