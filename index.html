@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radar Macro & Inversiones</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <div>
+        <h1 class="text-xl font-bold tracking-tight text-white">Radar Macro & Inversiones</h1>
+        <p class="text-xs text-slate-400">Monitoreo económico, alertas combinadas y seguimiento de activos</p>
+      </div>
+      <div class="text-xs text-slate-400 bg-slate-800/80 px-3 py-1.5 rounded-full border border-slate-700 self-start sm:self-auto">
+        Última actualización macro: <span id="fecha-actualizacion" class="text-slate-200 font-medium">Cargando...</span>
+      </div>
+    </div>
+
+    <nav class="max-w-7xl mx-auto px-4 flex gap-1 overflow-x-auto text-sm">
+      <button onclick="cambiarTab('inicio')" id="tab-inicio" class="tab-btn px-4 py-2.5 border-b-2 border-blue-500 text-blue-400 font-medium whitespace-nowrap">Inicio</button>
+      <button onclick="cambiarTab('resumen')" id="tab-resumen" class="tab-btn px-4 py-2.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap">Alertas</button>
+      <button onclick="cambiarTab('variables')" id="tab-variables" class="tab-btn px-4 py-2.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap">Variables Macro</button>
+      <button onclick="cambiarTab('radar')" id="tab-radar" class="tab-btn px-4 py-2.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap">Empresas y Agenda</button>
+      <button onclick="cambiarTab('filtro')" id="tab-filtro" class="tab-btn px-4 py-2.5 border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap">Filtro de Decisión</button>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6">
+    <div id="estado-carga" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-8 text-center">
+      <h2 class="text-lg font-semibold text-white mb-2">Todavía no hay datos cargados</h2>
+      <p class="text-sm text-slate-400 max-w-lg mx-auto">
+        Para generar la primera actualización, ingresá a la pestaña <strong>Actions</strong> de tu repositorio en GitHub, seleccioná <strong>Actualizar Radar Macro</strong> y presioná <strong>Run workflow</strong>. Luego recargá esta página.
+      </p>
+    </div>
+
+    <!-- VISTA 0: INICIO (PANTALLA PRINCIPAL) -->
+    <section id="vista-inicio" class="space-y-6 hidden">
+      <!-- Fecha destacada -->
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-slate-900/60 border border-slate-800 rounded-xl px-5 py-3">
+        <p class="text-sm text-slate-300">Datos actualizados al <strong id="inicio-fecha" class="text-white">-</strong> (hora de Argentina)</p>
+        <p class="text-xs text-slate-500">Corridas automáticas: 08:00, 10:00, 12:00 y 15:00 hs</p>
+      </div>
+
+      <!-- Cotizaciones del dólar con brecha -->
+      <div>
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-3">Cotizaciones del Dólar (ARS)</h2>
+        <div id="grid-dolares" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </div>
+
+      <!-- Resumen compacto de alertas activas -->
+      <div id="bloque-alertas-inicio" class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+          <div>
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400">Resumen de Alertas Activas</h2>
+            <p id="inicio-alertas-subtitulo" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+          <button onclick="cambiarTab('resumen')" class="text-xs font-medium text-blue-400 hover:text-blue-300 bg-blue-500/10 hover:bg-blue-500/20 border border-blue-500/30 px-3 py-1.5 rounded-lg transition self-start sm:self-auto shrink-0">
+            Ver detalle en Alertas &rarr;
+          </button>
+        </div>
+        <div id="inicio-alertas-lista" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Análisis diario: Termómetro + Resumen -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-6">
+        <div class="border-b border-slate-800 pb-3">
+          <h2 class="text-base font-semibold text-white">Análisis Diario de la Economía Argentina</h2>
+          <p class="text-xs text-slate-400">Evaluación integral de 1 a 100 basada en las variables macroeconómicas y la coyuntura vigente</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Termómetro -->
+          <div class="lg:col-span-4 bg-slate-950/70 border border-slate-800 rounded-xl p-5 space-y-4">
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Termómetro</span>
+              <span id="termometro-etiqueta" class="text-xs px-2.5 py-0.5 rounded-full border font-medium">-</span>
+            </div>
+            <div class="flex items-end gap-1">
+              <span id="termometro-puntaje" class="text-5xl font-extrabold text-white leading-none">-</span>
+              <span class="text-lg text-slate-500 font-medium mb-1">/ 100</span>
+            </div>
+            <div>
+              <div class="w-full h-3.5 rounded-full bg-gradient-to-r from-rose-500 via-amber-400 to-emerald-500 relative">
+                <div id="termometro-marcador" class="w-4 h-5 bg-white border-2 border-slate-950 rounded-sm shadow absolute top-1/2 -translate-y-1/2 -translate-x-1/2 transition-all duration-500" style="left: 50%"></div>
+              </div>
+              <div class="flex justify-between text-[10px] text-slate-500 mt-1.5">
+                <span>1 · Crisis</span>
+                <span>50 · Transición</span>
+                <span>100 · Solidez</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Resumen diario -->
+          <div class="lg:col-span-8 space-y-2">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Resumen y fundamentos del día</h3>
+            <div id="termometro-resumen" class="text-sm text-slate-200 leading-relaxed whitespace-pre-line"></div>
+          </div>
+        </div>
+
+        <!-- Gráfico de evolución diaria -->
+        <div class="pt-4 border-t border-slate-800">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Evolución diaria del termómetro</h3>
+            <span id="grafico-nota" class="text-[11px] text-slate-500"></span>
+          </div>
+          <div class="h-64 w-full bg-slate-950/50 border border-slate-800/80 rounded-xl p-3">
+            <canvas id="grafico-termometro"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA 1: ALERTAS -->
+    <section id="vista-resumen" class="space-y-6 hidden">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-1">Panorama Actual</h2>
+        <p id="resumen-general" class="text-slate-200 leading-relaxed"></p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400 uppercase font-semibold">Alertas de Riesgo Activas</p>
+          <p id="kpi-riesgo" class="text-3xl font-bold text-rose-400 mt-1">0</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400 uppercase font-semibold">Escenarios en Vigilancia</p>
+          <p id="kpi-vigilancia" class="text-3xl font-bold text-amber-400 mt-1">0</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+          <p class="text-xs text-slate-400 uppercase font-semibold">Señales Favorables Activas</p>
+          <p id="kpi-positivas" class="text-3xl font-bold text-emerald-400 mt-1">0</p>
+        </div>
+      </div>
+
+      <div>
+        <h3 class="text-base font-semibold text-white mb-1">Motor de Alertas Combinadas</h3>
+        <p class="text-xs text-slate-400 mb-4">Una alerta se activa cuando coinciden al menos 3 señales en la misma dirección, evitando reaccionar a datos aislados. Con 2 señales queda en vigilancia.</p>
+        <div id="lista-alertas" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 2: VARIABLES MACRO -->
+    <section id="vista-variables" class="space-y-6 hidden">
+      <div>
+        <h2 class="text-base font-semibold text-white mb-3">Argentina</h2>
+        <div id="grid-ar" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+      <div>
+        <h2 class="text-base font-semibold text-white mb-3">Contexto Global</h2>
+        <div id="grid-global" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- VISTA 3: EMPRESAS Y AGENDA -->
+    <section id="vista-radar" class="space-y-6 hidden">
+      <div class="bg-slate-900/60 border border-slate-800 rounded-lg px-4 py-3 text-xs text-slate-400 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <span>Para agregar o quitar empresas de esta lista, editá el archivo <code class="text-slate-200 bg-slate-800 px-1.5 py-0.5 rounded">empresas.json</code> en tu repositorio de GitHub.</span>
+        <span class="text-slate-300 shrink-0">Última actualización de noticias: <strong id="fecha-noticias" class="text-white">-</strong></span>
+      </div>
+      <div id="lista-activos" class="space-y-6"></div>
+    </section>
+
+    <!-- VISTA 4: FILTRO DE DECISIÓN -->
+    <section id="vista-filtro" class="space-y-6 hidden">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <label for="selector-activo" class="block text-sm font-medium text-slate-300 mb-2">Seleccioná un activo para evaluar:</label>
+          <select id="selector-activo" onchange="renderizarFiltro()" class="w-full sm:w-96 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white focus:outline-none focus:border-blue-500"></select>
+        </div>
+        <p id="perfil-activo-tag" class="text-xs text-slate-400 bg-slate-950 border border-slate-800 px-3 py-2 rounded-lg"></p>
+      </div>
+
+      <div id="resultado-filtro" class="space-y-4"></div>
+      <p class="text-xs text-slate-500">Esta herramienta sintetiza datos públicos como referencia objetiva para el análisis personal y no constituye asesoramiento financiero ni garantía de resultados.</p>
+    </section>
+  </main>
+
+  <script>
+    let DATA = null;
+    let ALERTAS_EVALUADAS = [];
+    let CHART_TERMOMETRO = null;
+
+    const NOMBRES_PERFIL = {
+      energia: 'Energía',
+      exportadora: 'Exportadora',
+      consumo: 'Consumo interno',
+      financiera: 'Financiera / Bancos',
+      tecnologia: 'Tecnología / Crecimiento',
+      bono_usd: 'Deuda Soberana en USD',
+      bono_pesos_tf: 'Deuda en Pesos (Tasa Fija)',
+      bono_pesos_cer: 'Deuda en Pesos (Ajustada CER)'
+    };
+
+    const DEFINICION_ALERTAS = [
+      { id: 'presion_cambiaria', titulo: 'Presión sobre el tipo de cambio', tipo: 'riesgo', condiciones: [['brecha','rojo','amarillo'], ['tcrm','rojo','amarillo'], ['compras_bcra','rojo'], ['tasa_real','rojo']], desc: 'Combinación de brecha elevada, dólar atrasado y baja retención en pesos. Aumenta la probabilidad de tensión cambiaria.', lectura: 'Conviene reducir exposición a tasa fija en pesos y priorizar cobertura dolarizada.' },
+      { id: 'estres_deuda', titulo: 'Estrés de deuda en dólares', tipo: 'riesgo', condiciones: [['riesgo_pais','rojo','amarillo'], ['vencimientos_usd','rojo','amarillo'], ['meta_fmi','rojo','amarillo'], ['reservas_netas','rojo']], desc: 'El mercado exige mayor rendimiento para financiar al país frente a compromisos próximos y reservas ajustadas.', lectura: 'Alta volatilidad esperada en bonos soberanos y acciones locales. Priorizar cautela.' },
+      { id: 'enfriamiento', titulo: 'Enfriamiento económico / Recesión', tipo: 'riesgo', condiciones: [['tasa_real','rojo','amarillo'], ['actividad_emae','rojo'], ['salarios_reales','rojo'], ['pbi','rojo']], desc: 'La actividad y el poder adquisitivo muestran retracción, afectando el nivel de consumo interno.', lectura: 'Los sectores ligados al consumo local sufren más; los exportadores y defensivos resisten mejor.' },
+      { id: 'rebote_inflacion', titulo: 'Riesgo de aceleración inflacionaria', tipo: 'riesgo', condiciones: [['resultado_fiscal','rojo'], ['base_monetaria','rojo','amarillo'], ['rollover_pesos','rojo','amarillo'], ['ipc_nucleo','rojo','amarillo']], desc: 'Desequilibrio fiscal o expansión de pesos sin suficiente absorción financiera, lo que presiona sobre los precios.', lectura: 'Los instrumentos ajustados por inflación (CER) y la cobertura cambiaria ganan atractivo frente a la tasa fija.' },
+      { id: 'viento_frente', titulo: 'Viento de frente global', tipo: 'riesgo', condiciones: [['dxy','rojo','amarillo'], ['us10y','rojo','amarillo'], ['vix','rojo','amarillo'], ['usd_brl','rojo','amarillo']], desc: 'Fortalecimiento del dólar global, tasas externas altas y mayor aversión al riesgo en los mercados internacionales.', lectura: 'Los activos emergentes suelen caer por arrastre incluso con fundamentos locales estables.' },
+      { id: 'atraso_cambiario', titulo: 'Pérdida de competitividad externa', tipo: 'riesgo', condiciones: [['tcrm','rojo'], ['usd_brl','rojo','amarillo'], ['balanza_comercial','rojo','amarillo']], desc: 'El tipo de cambio real luce apreciado frente a socios comerciales clave, afectando el saldo comercial.', lectura: 'Seguimiento estricto sobre sectores exportadores industriales y liquidación de divisas.' },
+      { id: 'fragilidad_reservas', titulo: 'Fragilidad en la posición de reservas', tipo: 'riesgo', condiciones: [['reservas_netas','rojo'], ['compras_bcra','rojo'], ['vencimientos_usd','rojo','amarillo']], desc: 'Dificultad para acumular divisas en un contexto de vencimientos exigentes en moneda extranjera.', lectura: 'Escenario sensible para la paridad de bonos soberanos y expectativas cambiarias.' },
+      { id: 'tension_pesos', titulo: 'Tensión en la curva de pesos', tipo: 'riesgo', condiciones: [['rollover_pesos','rojo'], ['base_monetaria','rojo','amarillo'], ['tasa_real','rojo'], ['brecha','rojo','amarillo']], desc: 'Menor disposición del mercado a renovar vencimientos en moneda local.', lectura: 'Evitar plazos largos en pesos hasta verificar normalización en las licitaciones.' },
+      { id: 'deterioro_consumo', titulo: 'Compresión del consumo interno', tipo: 'riesgo', condiciones: [['ipc_nucleo','rojo','amarillo'], ['salarios_reales','rojo'], ['actividad_emae','rojo','amarillo']], desc: 'La inflación erosiona los ingresos reales y limita la recuperación de ventas minoristas y servicios.', lectura: 'Mantener selectividad en empresas cuya facturación dependa exclusivamente del mercado doméstico.' },
+      { id: 'frente_agro', titulo: 'Debilidad en el frente exportador', tipo: 'riesgo', condiciones: [['commodities','rojo'], ['balanza_comercial','rojo','amarillo'], ['pmi_china','rojo','amarillo'], ['agro','rojo','amarillo']], desc: 'Precios internacionales bajos o menor demanda externa reducen la proyección de ingreso de divisas.', lectura: 'Menor flujo de dólares previsto para los próximos trimestres; vigilar brecha y reservas.' },
+      { id: 'fed_restrictiva', titulo: 'Política monetaria restrictiva en EE. UU.', tipo: 'riesgo', condiciones: [['tasa_fed','rojo','amarillo'], ['cpi_eeuu','rojo','amarillo'], ['empleo_eeuu','rojo','amarillo']], desc: 'Inflación persistente o empleo sólido en EE. UU. retrasan posibles recortes de tasas de la Reserva Federal.', lectura: 'El costo del dinero global sigue alto; limita la suba de acciones de crecimiento y emergentes.' },
+      { id: 'fuga_calidad', titulo: 'Aversión al riesgo internacional', tipo: 'riesgo', condiciones: [['vix','rojo'], ['us10y','rojo','amarillo'], ['riesgo_pais','rojo','amarillo']], desc: 'Los capitales buscan refugio en activos conservadores y salen de plazas volátiles.', lectura: 'Reducir apalancamiento y evitar entradas agresivas hasta que ceda la volatilidad.' },
+      { id: 'viento_cola', titulo: 'Alineación macro favorable', tipo: 'positiva', condiciones: [['resultado_fiscal','verde'], ['compras_bcra','verde'], ['riesgo_pais','verde'], ['tasa_fed','verde','amarillo']], desc: 'Orden fiscal y acumulación de reservas en un contexto externo que no ejerce presión adversa.', lectura: 'Entorno constructivo para evaluar posiciones en acciones locales y bonos soberanos.' },
+      { id: 'carry_favorable', titulo: 'Estabilidad cambiaria / Tasa atractiva', tipo: 'positiva', condiciones: [['brecha','verde'], ['tasa_real','verde'], ['compras_bcra','verde'], ['rollover_pesos','verde']], desc: 'Brecha contenida, buena renovación de deuda y rendimientos en pesos que superan la inflación.', lectura: 'Condiciones favorables para estrategias moderadas en instrumentos de tasa fija.' },
+      { id: 'impulso_exportador', titulo: 'Impulso exportador y energético', tipo: 'positiva', condiciones: [['balanza_energetica','verde'], ['commodities','verde'], ['agro','verde']], desc: 'Sólido desempeño de los principales complejos generadores de divisas del país.', lectura: 'Respaldo estructural para la oferta de dólares y para empresas del sector energético y agroindustrial.' }
+    ];
+
+    const ESTILOS_ESTADO = {
+      verde: { badge: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30', dot: 'bg-emerald-400', texto: 'Favorable' },
+      amarillo: { badge: 'bg-amber-500/15 text-amber-400 border-amber-500/30', dot: 'bg-amber-400', texto: 'Precaución' },
+      rojo: { badge: 'bg-rose-500/15 text-rose-400 border-rose-500/30', dot: 'bg-rose-400', texto: 'Alerta' }
+    };
+
+    function formatearFechaHora(iso, fallback = 'Sin registro') {
+      if (!iso) return fallback;
+      return new Date(iso).toLocaleString('es-AR', {
+        timeZone: 'America/Argentina/Buenos_Aires',
+        dateStyle: 'short',
+        timeStyle: 'short'
+      }) + ' hs';
+    }
+
+    function formatearPesos(val) {
+      if (val == null || Number.isNaN(Number(val))) return '-';
+      return '$ ' + Number(val).toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function cambiarTab(tab) {
+      document.querySelectorAll('main > section').forEach(s => s.classList.add('hidden'));
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.remove('border-blue-500', 'text-blue-400');
+        b.classList.add('border-transparent', 'text-slate-400');
+      });
+      document.getElementById(`vista-${tab}`).classList.remove('hidden');
+      const btn = document.getElementById(`tab-${tab}`);
+      btn.classList.remove('border-transparent', 'text-slate-400');
+      btn.classList.add('border-blue-500', 'text-blue-400');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderizarInicio() {
+      const fechaTexto = formatearFechaHora(DATA.ultima_actualizacion_iso, DATA.ultima_actualizacion || 'Reciente');
+      document.getElementById('inicio-fecha').textContent = fechaTexto;
+
+      // Dólares con cálculo de brecha respecto al Oficial (venta)
+      const d = DATA.dolares || {};
+      const oficialVenta = Number(d.oficial?.venta);
+      const itemsDolar = [
+        { titulo: 'Dólar Oficial', dato: d.oficial, esBase: true },
+        { titulo: 'Dólar Blue', dato: d.blue, esBase: false },
+        { titulo: 'Dólar MEP', dato: d.mep, esBase: false },
+        { titulo: 'Dólar Cripto', dato: d.cripto, esBase: false }
+      ];
+
+      document.getElementById('grid-dolares').innerHTML = itemsDolar.map(item => {
+        let badgeBrecha = '<span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">Base</span>';
+        if (!item.esBase) {
+          const venta = Number(item.dato?.venta);
+          if (oficialVenta > 0 && !Number.isNaN(venta) && venta > 0) {
+            const brecha = ((venta - oficialVenta) / oficialVenta) * 100;
+            const signo = brecha > 0 ? '+' : '';
+            const textoBrecha = `Brecha ${signo}${brecha.toLocaleString('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}%`;
+            let color = 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+            if (brecha > 30) color = 'bg-rose-500/15 text-rose-400 border-rose-500/30';
+            else if (brecha > 10) color = 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+            badgeBrecha = `<span class="text-[11px] px-2 py-0.5 rounded-full border font-medium ${color}">${textoBrecha}</span>`;
+          } else {
+            badgeBrecha = '<span class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-500">Sin dato</span>';
+          }
+        }
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">${item.titulo}</p>
+              ${badgeBrecha}
+            </div>
+            <p class="text-2xl font-bold text-white">${formatearPesos(item.dato?.venta)}</p>
+            <p class="text-xs text-slate-400 mt-1">Compra: <span class="text-slate-300 font-medium">${formatearPesos(item.dato?.compra)}</span></p>
+          </div>
+        `;
+      }).join('');
+
+      // Resumen compacto de alertas activas
+      const riesgoActivas = ALERTAS_EVALUADAS.filter(a => a.nivel === 'activa' && a.tipo === 'riesgo');
+      const positivasActivas = ALERTAS_EVALUADAS.filter(a => a.nivel === 'activa' && a.tipo === 'positiva');
+      const bloqueEl = document.getElementById('bloque-alertas-inicio');
+      const subEl = document.getElementById('inicio-alertas-subtitulo');
+      const listaEl = document.getElementById('inicio-alertas-lista');
+
+      if (riesgoActivas.length > 0) {
+        bloqueEl.className = 'bg-rose-950/10 border border-rose-500/40 rounded-xl p-5';
+        subEl.textContent = `${riesgoActivas.length} alerta(s) de riesgo activa(s)${positivasActivas.length > 0 ? ` · ${positivasActivas.length} señal(es) favorable(s)` : ''}`;
+      } else {
+        bloqueEl.className = 'bg-slate-900 border border-slate-800 rounded-xl p-5';
+        subEl.textContent = positivasActivas.length > 0
+          ? `Sin alertas de riesgo activas · ${positivasActivas.length} señal(es) favorable(s)`
+          : 'Sin alertas críticas activas en este momento.';
+      }
+
+      const chips = [
+        ...riesgoActivas.map(a => `
+          <span class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 font-medium">
+            <span class="w-2 h-2 rounded-full bg-rose-400"></span> ${a.titulo}
+          </span>
+        `),
+        ...positivasActivas.map(a => `
+          <span class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-medium">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> ${a.titulo}
+          </span>
+        `)
+      ];
+      listaEl.innerHTML = chips.length > 0
+        ? chips.join('')
+        : '<p class="text-xs text-slate-400">Ninguna combinación de riesgo ni señal favorable alcanzó las 3 variables simultáneas.</p>';
+
+      // Termómetro y resumen
+      const analisis = DATA.analisis_diario || {};
+      const puntaje = Number(analisis.puntaje);
+      const valido = !Number.isNaN(puntaje) && puntaje >= 1 && puntaje <= 100;
+
+      document.getElementById('termometro-puntaje').textContent = valido ? Math.round(puntaje) : '-';
+      document.getElementById('termometro-marcador').style.left = `${valido ? puntaje : 50}%`;
+      document.getElementById('termometro-resumen').textContent = analisis.resumen || 'El análisis diario se generará en la próxima ejecución automática.';
+
+      const etiqEl = document.getElementById('termometro-etiqueta');
+      etiqEl.textContent = analisis.etiqueta || 'Sin calificación';
+      etiqEl.className = 'text-xs px-2.5 py-0.5 rounded-full border font-medium ';
+      if (!valido) {
+        etiqEl.className += 'bg-slate-800 text-slate-400 border-slate-700';
+      } else if (puntaje < 35) {
+        etiqEl.className += 'bg-rose-500/15 text-rose-400 border-rose-500/30';
+      } else if (puntaje < 55) {
+        etiqEl.className += 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+      } else {
+        etiqEl.className += 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+      }
+
+      // Gráfico de evolución
+      const historial = Array.isArray(DATA.historial_termometro) ? DATA.historial_termometro : [];
+      document.getElementById('grafico-nota').textContent = historial.length <= 1
+        ? 'El gráfico irá trazando la curva a medida que se acumulen días.'
+        : `Últimos ${historial.length} días registrados`;
+
+      const ctx = document.getElementById('grafico-termometro').getContext('2d');
+      if (CHART_TERMOMETRO) CHART_TERMOMETRO.destroy();
+      CHART_TERMOMETRO = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: historial.map(h => {
+            const [y, m, day] = h.fecha.split('-');
+            return `${day}/${m}`;
+          }),
+          datasets: [{
+            label: 'Puntaje económico',
+            data: historial.map(h => h.puntaje),
+            borderColor: '#3b82f6',
+            backgroundColor: 'rgba(59, 130, 246, 0.12)',
+            borderWidth: 2.5,
+            pointBackgroundColor: '#60a5fa',
+            pointRadius: 4,
+            pointHoverRadius: 6,
+            fill: true,
+            tension: 0.25
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              borderColor: '#334155',
+              borderWidth: 1,
+              titleColor: '#f8fafc',
+              bodyColor: '#93c5fd',
+              callbacks: {
+                label: ctx => ` Calificación: ${ctx.parsed.y} / 100`
+              }
+            }
+          },
+          scales: {
+            y: {
+              min: 0,
+              max: 100,
+              grid: { color: 'rgba(148, 163, 184, 0.1)' },
+              ticks: { color: '#94a3b8', stepSize: 25 }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: '#94a3b8' }
+            }
+          }
+        }
+      });
+    }
+
+    function evaluarAlertas(variables) {
+      const mapa = Object.fromEntries(variables.map(v => [v.id, v]));
+      return DEFINICION_ALERTAS.map(alerta => {
+        let cumplidas = 0;
+        const detalleCond = alerta.condiciones.map(c => {
+          const [id, ...estadosValidos] = c;
+          const v = mapa[id];
+          const ok = v && estadosValidos.includes(v.estado);
+          if (ok) cumplidas++;
+          return { nombre: v ? v.nombre : id, ok };
+        });
+        let nivel = 'inactiva';
+        if (cumplidas >= 3) nivel = 'activa';
+        else if (cumplidas === 2) nivel = 'vigilancia';
+        return { ...alerta, cumplidas, total: alerta.condiciones.length, nivel, detalleCond };
+      }).sort((a, b) => {
+        const orden = { activa: 0, vigilancia: 1, inactiva: 2 };
+        return orden[a.nivel] - orden[b.nivel];
+      });
+    }
+
+    function renderizarResumen() {
+      document.getElementById('resumen-general').textContent = DATA.resumen_general || 'Sin resumen disponible.';
+      document.getElementById('kpi-riesgo').textContent = ALERTAS_EVALUADAS.filter(a => a.tipo === 'riesgo' && a.nivel === 'activa').length;
+      document.getElementById('kpi-vigilancia').textContent = ALERTAS_EVALUADAS.filter(a => a.nivel === 'vigilancia').length;
+      document.getElementById('kpi-positivas').textContent = ALERTAS_EVALUADAS.filter(a => a.tipo === 'positiva' && a.nivel === 'activa').length;
+
+      document.getElementById('lista-alertas').innerHTML = ALERTAS_EVALUADAS.map(a => {
+        let borde = 'border-slate-800 opacity-60';
+        let etiqueta = '<span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400">Inactiva</span>';
+        let bordeContexto = 'border-slate-700';
+
+        if (a.nivel === 'activa' && a.tipo === 'riesgo') {
+          borde = 'border-rose-500/40 bg-rose-950/10';
+          etiqueta = '<span class="text-xs px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 font-medium">Activa (Riesgo)</span>';
+          bordeContexto = 'border-rose-500/50';
+        } else if (a.nivel === 'activa' && a.tipo === 'positiva') {
+          borde = 'border-emerald-500/40 bg-emerald-950/10';
+          etiqueta = '<span class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-medium">Activa (Favorable)</span>';
+          bordeContexto = 'border-emerald-500/50';
+        } else if (a.nivel === 'vigilancia') {
+          borde = 'border-amber-500/30';
+          etiqueta = '<span class="text-xs px-2 py-0.5 rounded bg-amber-500/15 text-amber-400 font-medium">En vigilancia</span>';
+          bordeContexto = 'border-amber-500/50';
+        }
+
+        const textoContexto = DATA.contexto_alertas?.[a.id];
+        const contextoHtml = (textoContexto && a.nivel !== 'inactiva')
+          ? `<div class="bg-slate-950/70 border-l-2 ${bordeContexto} rounded-r-lg p-3 mb-3">
+               <p class="text-[10px] uppercase tracking-wider font-semibold text-slate-400 mb-1">Qué está pasando</p>
+               <p class="text-xs text-slate-200 leading-relaxed">${textoContexto}</p>
+             </div>`
+          : '';
+
+        return `
+          <div class="bg-slate-900 border ${borde} rounded-xl p-4 flex flex-col justify-between">
+            <div>
+              <div class="flex items-start justify-between gap-2 mb-2">
+                <h4 class="font-semibold text-white text-sm">${a.titulo}</h4>
+                ${etiqueta}
+              </div>
+              <p class="text-xs text-slate-400 mb-3 leading-relaxed">${a.desc}</p>
+              ${contextoHtml}
+              <div class="flex flex-wrap gap-1.5 mb-3">
+                ${a.detalleCond.map(c => `<span class="text-[11px] px-2 py-0.5 rounded border ${c.ok ? 'bg-slate-800 text-slate-100 border-slate-600' : 'bg-slate-950 text-slate-500 border-slate-800'}">${c.ok ? '✓' : '○'} ${c.nombre}</span>`).join('')}
+              </div>
+            </div>
+            <div class="text-xs text-slate-400 border-t border-slate-800/80 pt-2">
+              <strong class="text-slate-300">Lectura:</strong> ${a.lectura}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderizarVariables() {
+      const crearCard = v => {
+        const est = ESTILOS_ESTADO[v.estado] || ESTILOS_ESTADO.amarillo;
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="flex items-start justify-between gap-2 mb-1">
+              <span class="text-[11px] text-slate-400 uppercase tracking-wide">${v.bloque}</span>
+              <span class="text-[11px] px-2 py-0.5 rounded-full border ${est.badge} font-medium">${est.texto}</span>
+            </div>
+            <h3 class="text-sm font-semibold text-white">${v.nombre}</h3>
+            <p class="text-base font-bold text-blue-300 my-1.5">${v.valor}</p>
+            <p class="text-xs text-slate-400 leading-relaxed mb-2">${v.detalle}</p>
+            <p class="text-[11px] text-slate-500">Fuente: ${v.fuente}</p>
+          </div>
+        `;
+      };
+      document.getElementById('grid-ar').innerHTML = DATA.variables.filter(v => v.region === 'AR').map(crearCard).join('');
+      document.getElementById('grid-global').innerHTML = DATA.variables.filter(v => v.region === 'GLOBAL').map(crearCard).join('');
+    }
+
+    function renderizarRadar() {
+      document.getElementById('lista-activos').innerHTML = (DATA.activos || []).map(a => `
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <h3 class="text-lg font-bold text-white">${a.nombre} <span class="text-sm font-normal text-slate-400">(${a.ticker})</span></h3>
+              <span class="text-xs text-slate-400 uppercase">${a.tipo} · ${NOMBRES_PERFIL[a.perfil] || a.perfil}</span>
+            </div>
+            <span class="text-xs px-2.5 py-1 rounded-full border ${(ESTILOS_ESTADO[a.situacion_propia?.estado] || ESTILOS_ESTADO.amarillo).badge}">
+              Situación propia: ${(ESTILOS_ESTADO[a.situacion_propia?.estado] || ESTILOS_ESTADO.amarillo).texto}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div class="space-y-3">
+              <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Noticias Recientes</h4>
+              ${(a.noticias || []).map(n => `
+                <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-3">
+                  <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                    <span>${n.tipo} · ${n.fecha}</span>
+                    <span class="font-medium ${n.impacto === 'Positivo' ? 'text-emerald-400' : n.impacto === 'Negativo' ? 'text-rose-400' : 'text-slate-300'}">${n.impacto}</span>
+                  </div>
+                  <p class="text-sm font-semibold text-slate-100 mb-1">${n.titular}</p>
+                  <p class="text-xs text-slate-400 leading-relaxed">${n.resumen}</p>
+                </div>
+              `).join('') || '<p class="text-xs text-slate-500">Sin noticias recientes.</p>'}
+            </div>
+
+            <div class="space-y-4">
+              <div>
+                <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Próximos Eventos</h4>
+                <div class="space-y-2">
+                  ${(a.agenda_proxima || []).map(e => `
+                    <div class="bg-slate-950/70 border-l-2 ${e.importancia === 'Alta' ? 'border-amber-500' : 'border-blue-500'} border-y border-r border-slate-800 rounded-r-lg p-3">
+                      <div class="flex justify-between items-center gap-2 text-xs mb-0.5">
+                        <span class="font-semibold text-white">${e.titulo}</span>
+                        <span class="text-blue-300 font-mono shrink-0">${e.fecha}</span>
+                      </div>
+                      <p class="text-[11px] mb-1 ${e.importancia === 'Alta' ? 'text-amber-400 font-medium' : 'text-slate-400'}">Importancia: ${e.importancia || 'Media'}</p>
+                      <p class="text-xs text-slate-400">${e.motivo}</p>
+                    </div>
+                  `).join('') || '<p class="text-xs text-slate-500">Sin eventos próximos registrados.</p>'}
+                </div>
+              </div>
+
+              <div>
+                <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Historial y Resúmenes</h4>
+                <div class="space-y-2">
+                  ${(a.agenda_historial || []).map(h => `
+                    <details class="bg-slate-950/50 border border-slate-800 rounded-lg p-3 group">
+                      <summary class="text-xs font-medium text-slate-200 cursor-pointer flex justify-between gap-2">
+                        <span>${h.titulo}</span>
+                        <span class="text-slate-500 font-mono shrink-0">${h.fecha}</span>
+                      </summary>
+                      <p class="text-xs text-slate-400 leading-relaxed mt-2 pt-2 border-t border-slate-800 whitespace-pre-line">${h.resumen}</p>
+                    </details>
+                  `).join('') || '<p class="text-xs text-slate-500">Sin historial registrado aún.</p>'}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderizarFiltro() {
+      const idx = document.getElementById('selector-activo').value;
+      const a = DATA.activos[idx];
+      if (!a) return;
+
+      document.getElementById('perfil-activo-tag').textContent = `Perfil asignado: ${NOMBRES_PERFIL[a.perfil] || a.perfil}`;
+
+      const riesgosPorPerfil = {
+        energia: ['viento_frente', 'estres_deuda', 'frente_agro'],
+        exportadora: ['atraso_cambiario', 'frente_agro', 'viento_frente'],
+        consumo: ['enfriamiento', 'deterioro_consumo', 'rebote_inflacion'],
+        financiera: ['estres_deuda', 'presion_cambiaria', 'enfriamiento', 'tension_pesos'],
+        tecnologia: ['fed_restrictiva', 'viento_frente', 'fuga_calidad'],
+        bono_usd: ['estres_deuda', 'fragilidad_reservas', 'viento_frente'],
+        bono_pesos_tf: ['presion_cambiaria', 'rebote_inflacion', 'tension_pesos'],
+        bono_pesos_cer: ['presion_cambiaria', 'tension_pesos']
+      };
+      const idsRiesgo = riesgosPorPerfil[a.perfil] || [];
+      const activasRiesgo = ALERTAS_EVALUADAS.filter(al => al.nivel === 'activa' && idsRiesgo.includes(al.id));
+      const vigilanciaRiesgo = ALERTAS_EVALUADAS.filter(al => al.nivel === 'vigilancia' && idsRiesgo.includes(al.id));
+
+      let macroEstado = 'verde';
+      let macroMotivo = 'No se registran alertas de riesgo activas ni múltiples escenarios en vigilancia para este perfil.';
+      if (activasRiesgo.length >= 2) {
+        macroEstado = 'rojo';
+        macroMotivo = `Hay ${activasRiesgo.length} alertas de riesgo activas para este perfil: ${activasRiesgo.map(r => r.titulo).join(', ')}.`;
+      } else if (activasRiesgo.length === 1) {
+        macroEstado = 'amarillo';
+        macroMotivo = `Hay 1 alerta de riesgo activa relevante: ${activasRiesgo[0].titulo}.`;
+      } else if (vigilanciaRiesgo.length >= 2) {
+        macroEstado = 'amarillo';
+        macroMotivo = `No hay alertas activas, pero existen ${vigilanciaRiesgo.length} escenarios en vigilancia cercanos a encenderse: ${vigilanciaRiesgo.map(r => r.titulo).join(', ')}.`;
+      }
+
+      const propioEstado = a.situacion_propia?.estado || 'amarillo';
+      const propioMotivo = a.situacion_propia?.motivo || 'Sin novedades recientes suficientes para una definición clara.';
+
+      const hoy = new Date();
+      const eventosAltos = (a.agenda_proxima || []).filter(e => (e.importancia || '').toLowerCase() === 'alta').map(e => {
+        const diff = (new Date(e.fecha) - hoy) / (1000 * 60 * 60 * 24);
+        return { ...e, dias: diff };
+      });
+      const inminentes = eventosAltos.filter(e => e.dias >= -1 && e.dias <= 3);
+      const proximos = eventosAltos.filter(e => e.dias > 3 && e.dias <= 14);
+
+      let agendaEstado = 'verde';
+      let agendaMotivo = 'No hay eventos de alta importancia en los próximos 14 días.';
+      if (inminentes.length > 0) {
+        agendaEstado = 'rojo';
+        agendaMotivo = `Evento de alta importancia en menos de 72 horas: ${inminentes.map(e => `${e.titulo} (${e.fecha})`).join(', ')}. Alta probabilidad de volatilidad.`;
+      } else if (proximos.length > 0) {
+        agendaEstado = 'amarillo';
+        agendaMotivo = `Evento de alta importancia en los próximos 14 días: ${proximos.map(e => `${e.titulo} (${e.fecha})`).join(', ')}.`;
+      }
+
+      const mp = a.momento_precio;
+      let precioEstado = 'amarillo';
+      let precioMotivo = 'Sin datos suficientes de rango anual para evaluar el punto de entrada.';
+      let barraPrecioHtml = '';
+
+      if (mp && mp.precio_actual != null && mp.min_52s != null && mp.max_52s != null && mp.max_52s > mp.min_52s) {
+        const pct = Math.max(0, Math.min(100, Math.round(((mp.precio_actual - mp.min_52s) / (mp.max_52s - mp.min_52s)) * 100)));
+        if (pct > 90) {
+          precioEstado = 'rojo';
+          precioMotivo = `Cotiza en el ${pct}% de su rango anual (zona de máximo). Riesgo elevado de corrección de corto plazo.`;
+        } else if (pct > 75) {
+          precioEstado = 'amarillo';
+          precioMotivo = `Cotiza en el ${pct}% de su rango anual (cerca de máximos). Conviene evitar compras apresuradas.`;
+        } else if (pct <= 40) {
+          precioEstado = 'verde';
+          precioMotivo = `Cotiza en el ${pct}% de su rango anual (cerca de zona de soporte o retroceso).`;
+        } else {
+          precioEstado = 'verde';
+          precioMotivo = `Cotiza en el ${pct}% de su rango anual (zona intermedia equilibrada, sin sobrecompra extrema).`;
+        }
+
+        const colorPunto = precioEstado === 'rojo' ? 'bg-rose-400' : precioEstado === 'amarillo' ? 'bg-amber-400' : 'bg-emerald-400';
+        barraPrecioHtml = `
+          <div class="mt-3 pt-3 border-t border-slate-800/80">
+            <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+              <span>Mín: ${mp.min_52s}</span>
+              <span class="text-slate-100 font-semibold">${mp.precio_actual} ${mp.moneda || ''}</span>
+              <span>Máx: ${mp.max_52s}</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full relative">
+              <div class="h-2 rounded-full bg-slate-600/60" style="width: ${pct}%"></div>
+              <div class="w-3 h-3 rounded-full ${colorPunto} border-2 border-slate-950 absolute top-1/2 -translate-y-1/2 -translate-x-1/2" style="left: ${pct}%"></div>
+            </div>
+            ${mp.referencia ? `<p class="text-[10px] text-slate-500 mt-1 text-right">${mp.referencia}</p>` : ''}
+          </div>
+        `;
+      }
+
+      const estados = [macroEstado, propioEstado, agendaEstado, precioEstado];
+      const cantRojos = estados.filter(e => e === 'rojo').length;
+      const cantAmarillos = estados.filter(e => e === 'amarillo').length;
+
+      let veredicto = 'Esperar definición / Ir de a poco';
+      let veredictoDesc = 'No hay alertas críticas, pero algún factor sugiere cautela o fraccionar una eventual entrada.';
+      let veredictoEstilo = 'bg-amber-500/15 border-amber-500/40 text-amber-300';
+
+      if (propioEstado === 'rojo' || cantRojos >= 2) {
+        veredicto = 'Evitar / Reducir';
+        veredictoDesc = 'El activo presenta deterioro propio o enfrenta múltiples alertas críticas en simultáneo.';
+        veredictoEstilo = 'bg-rose-500/15 border-rose-500/40 text-rose-300';
+      } else if (cantRojos === 1) {
+        veredicto = 'Mantener / No sumar posición';
+        veredictoDesc = 'La situación propia del activo es saludable, pero existe un factor externo crítico (macro, agenda o precio).';
+        veredictoEstilo = 'bg-orange-500/15 border-orange-500/40 text-orange-300';
+      } else if (cantAmarillos === 0) {
+        veredicto = 'Evaluar entrada';
+        veredictoDesc = 'Los cuatro filtros se encuentran alineados en terreno favorable.';
+        veredictoEstilo = 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300';
+      }
+
+      const tarjeta = (titulo, estado, motivo, extra = '') => {
+        const est = ESTILOS_ESTADO[estado];
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h3 class="font-semibold text-white text-sm">${titulo}</h3>
+                <span class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border ${est.badge} font-medium shrink-0">
+                  <span class="w-2 h-2 rounded-full ${est.dot}"></span> ${est.texto}
+                </span>
+              </div>
+              <p class="text-xs text-slate-300 leading-relaxed">${motivo}</p>
+            </div>
+            ${extra}
+          </div>
+        `;
+      };
+
+      document.getElementById('resultado-filtro').innerHTML = `
+        <div class="border rounded-xl p-5 ${veredictoEstilo}">
+          <p class="text-xs uppercase tracking-wider font-semibold opacity-80">Resultado sugerido para ${a.nombre}</p>
+          <p class="text-2xl font-bold mt-1">${veredicto}</p>
+          <p class="text-xs opacity-90 mt-1">${veredictoDesc}</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          ${tarjeta('1. Contexto Macro', macroEstado, macroMotivo)}
+          ${tarjeta('2. Situación Propia', propioEstado, propioMotivo)}
+          ${tarjeta('3. Agenda Cercana', agendaEstado, agendaMotivo)}
+          ${tarjeta('4. Momento de Precio', precioEstado, precioMotivo, barraPrecioHtml)}
+        </div>
+      `;
+    }
+
+    async function iniciar() {
+      try {
+        const res = await fetch(`./datos.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error('No encontrado');
+        DATA = await res.json();
+
+        document.getElementById('fecha-actualizacion').textContent = formatearFechaHora(DATA.ultima_actualizacion_iso, DATA.ultima_actualizacion || 'Reciente');
+        document.getElementById('fecha-noticias').textContent = formatearFechaHora(DATA.ultima_actualizacion_noticias_iso, 'Sin registro');
+
+        ALERTAS_EVALUADAS = evaluarAlertas(DATA.variables || []);
+        renderizarInicio();
+        renderizarResumen();
+        renderizarVariables();
+        renderizarRadar();
+
+        const select = document.getElementById('selector-activo');
+        select.innerHTML = (DATA.activos || []).map((a, i) => `<option value="${i}">${a.nombre} (${a.ticker})</option>`).join('');
+        renderizarFiltro();
+        cambiarTab('inicio');
+      } catch {
+        document.getElementById('fecha-actualizacion').textContent = 'Pendiente';
+        document.getElementById('estado-carga').classList.remove('hidden');
+      }
+    }
+
+    iniciar();
+  </script>
+</body>
+</html>
