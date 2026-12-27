@@ -1,0 +1,38 @@
+[
+  {
+    "nombre": "YPF",
+    "ticker": "YPF",
+    "tipo": "empresa",
+    "perfil": "energia"
+  },
+  {
+    "nombre": "Grupo Financiero Galicia",
+    "ticker": "GGAL",
+    "tipo": "empresa",
+    "perfil": "financiera"
+  },
+  {
+    "nombre": "Mercado Libre",
+    "ticker": "MELI",
+    "tipo": "empresa",
+    "perfil": "tecnologia"
+  },
+  {
+    "nombre": "Estado Nacional (Deuda USD)",
+    "ticker": "AL30 / GD30",
+    "tipo": "estado",
+    "perfil": "bono_usd"
+  },
+  {
+    "nombre": "Estado Nacional (Tasa Fija ARS)",
+    "ticker": "LECAP",
+    "tipo": "estado",
+    "perfil": "bono_pesos_tf"
+  },
+  {
+    "nombre": "Estado Nacional (Ajustado CER)",
+    "ticker": "TX26 / TZX26",
+    "tipo": "estado",
+    "perfil": "bono_pesos_cer"
+  }
+]
