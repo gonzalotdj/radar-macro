@@ -112,7 +112,7 @@ console.log(`Hora Argentina: ${horaArg} hs | Modo: ${actualizarNoticias ? 'COMPL
 
 async function actualizar() {
   console.log('Descargando datos desde APIs públicas y RSS...');
-  const [dolares, macroAr, vix, dxy, us10y, usdBrl, soja, brent, newsAr, newsBcra, newsFed] = await Promise.all([
+  const [dolares, macroAr, vix, dxy, us10y, usdBrl, soja, brent, newsAr, newsBcra, newsFed, newsCal] = await Promise.all([
     obtenerDolares(),
     obtenerMacroArgentina(),
     obtenerYahoo('^VIX'),
@@ -123,7 +123,8 @@ async function actualizar() {
     obtenerYahoo('BZ=F'),
     obtenerNoticiasRSS('economia argentina inflacion reservas FMI', 8),
     obtenerNoticiasRSS('BCRA compras reservas base monetaria licitacion tesoro', 6),
-    obtenerNoticiasRSS('Reserva Federal FED tasa interes EEUU inflacion', 5)
+    obtenerNoticiasRSS('Reserva Federal FED tasa interes EEUU inflacion', 5),
+    obtenerNoticiasRSS('calendario economico INDEC FED FMI BCE licitacion vencimientos deuda', 6)
   ]);
 
   const preciosActualesMapa = {};
@@ -141,8 +142,9 @@ async function actualizar() {
     dolares_ars: dolares,
     macro_argentina_api: macroAr,
     mercados_globales_yahoo: { vix, dxy, us10y, usdBrl, soja, brent },
-    titulares_recientes: { argentina: newsAr, bcra_finanzas: newsBcra, global_fed: newsFed },
-    variables_previas_como_respaldo: datosPrevios.variables || []
+    titulares_recientes: { argentina: newsAr, bcra_finanzas: newsBcra, global_fed: newsFed, calendario: newsCal },
+    variables_previas_como_respaldo: datosPrevios.variables || [],
+    calendario_macro_previo: (datosPrevios.calendario_macro || []).filter(c => c.fecha >= hoy)
   };
 
   let datosActivosExtra = null;
@@ -175,7 +177,7 @@ Para cada activo incluí:
 - "fundamentales": solo para empresas (para estado/cripto poné null). Incluí:
   - "valor_libros": Valor Libros por Acción ((Activo - Pasivo) / acciones en circulación) en la misma moneda que precio_actual. Si no surge de los titulares, conservá el valor de fundamentales_previos o poné null (NO inventes).
   - "ratio_endeudamiento": Ratio de endeudamiento (Pasivo / (Activo - Pasivo), ej. 1.25 para 125%). Si no surge de los titulares, conservá el previo o poné null (NO inventes).
-  - "interpretacion": Texto claro y objetivo de MÁXIMO 3 líneas (hasta 260 caracteres) explicando cómo leer estos dos indicadores según el sector y negocio de esta empresa, y si hoy la favorecen o perjudican (ej. en bancos el endeudamiento alto es normal porque los depósitos cuentan como pasivo; en tecnológicas el P/VL suele ser alto por su potencial de crecimiento).
+  - "interpretacion": Texto claro y objetivo de MÁXIMO 3 líneas (hasta 260 caracteres) explicando cómo leer estos dos indicadores según el sector y negocio de esta empresa, y si hoy la favorecen o perjudican.
 - "noticias": 2 a 3 noticias reales tomadas de los titulares entregados.
 - "agenda_proxima": 1 a 3 eventos futuros mencionados en los titulares (o de la agenda previa si siguen vigentes) con fecha YYYY-MM-DD e importancia "Alta" o "Media".
 - "agenda_historial": 1 a 2 eventos pasados recientes con un "resumen" de 5 a 12 líneas. Conservá el historial previo si sigue siendo relevante: ${JSON.stringify(datosPrevios.activos?.map(a => ({ nombre: a.nombre, historial: a.agenda_historial })) || [])}
@@ -255,14 +257,24 @@ Reglas estrictas para el JSON:
 5. En "analisis_diario":
    - "puntaje": entero del 1 al 100.
    - "etiqueta": título breve de 2 a 4 palabras.
+   - "resumen_corto": síntesis de MÁXIMO 2 líneas (hasta 180 caracteres) con el hecho central que explica el puntaje de hoy, pensada para mostrarse al hacer clic en el gráfico histórico.
    - "resumen": análisis de 10 a 20 renglones (140 a 220 palabras, 2 o 3 párrafos separados por \\n\\n).
+6. En "calendario_macro", incluí entre 3 y 8 eventos económicos futuros concretos (fecha >= ${hoy}, formato YYYY-MM-DD) vinculados a Argentina (INDEC, BCRA, Tesoro), EE. UU. (FED, IPC, empleo), FMI, Banco Mundial, UE/BCE u otros Estados relevantes que surjan de los titulares o de calendario_macro_previo. No inventes fechas.
 
 Estructura exacta esperada:
 {
   "ultima_actualizacion": "${hoy}",
   "resumen_general": "Resumen ejecutivo de 2 o 3 oraciones.",
-  "analisis_diario": { "puntaje": 58, "etiqueta": "Estabilidad en consolidación", "resumen": "..." },
+  "analisis_diario": {
+    "puntaje": 58,
+    "etiqueta": "Estabilidad en consolidación",
+    "resumen_corto": "Síntesis breve de 1 o 2 líneas sobre lo ocurrido hoy.",
+    "resumen": "..."
+  },
   "contexto_alertas": { "presion_cambiaria": "..." },
+  "calendario_macro": [
+    { "fecha": "YYYY-MM-DD", "titulo": "Dato de inflación (IPC)", "entidad": "Argentina", "importancia": "Alta", "motivo": "Define expectativas de tasas y bonos CER." }
+  ],
   "variables": [
     { "id": "compras_bcra", "nombre": "Compra de reservas (BCRA)", "region": "AR", "bloque": "Externo y Cambiario", "valor": "...", "estado": "verde", "fuente": "...", "detalle": "..." }
   ]${estructuraActivos}
@@ -306,15 +318,29 @@ Estructura exacta esperada:
   parsed.ultima_actualizacion_iso = ahora.toISOString();
   parsed.dolares = dolares;
 
+  // Historial diario del termómetro (con resumen_corto para retrospectiva)
   const historialPrevio = Array.isArray(datosPrevios.historial_termometro) ? datosPrevios.historial_termometro : [];
   const puntajeHoy = Number(parsed.analisis_diario?.puntaje);
   if (!Number.isNaN(puntajeHoy) && puntajeHoy >= 1 && puntajeHoy <= 100) {
     const sinHoy = historialPrevio.filter(h => h.fecha !== hoy);
-    sinHoy.push({ fecha: hoy, puntaje: Math.round(puntajeHoy) });
+    sinHoy.push({
+      fecha: hoy,
+      puntaje: Math.round(puntajeHoy),
+      resumen_corto: parsed.analisis_diario?.resumen_corto || ''
+    });
     sinHoy.sort((a, b) => a.fecha.localeCompare(b.fecha));
     parsed.historial_termometro = sinHoy.slice(-60);
   } else {
     parsed.historial_termometro = historialPrevio;
+  }
+
+  // Conservar calendario macro vigente si Gemini devolvió vacío
+  if (!Array.isArray(parsed.calendario_macro) || parsed.calendario_macro.length === 0) {
+    parsed.calendario_macro = (datosPrevios.calendario_macro || []).filter(c => c.fecha >= hoy);
+  } else {
+    parsed.calendario_macro = parsed.calendario_macro
+      .filter(c => c && c.fecha && c.fecha >= hoy)
+      .sort((a, b) => a.fecha.localeCompare(b.fecha));
   }
 
   if (actualizarNoticias) {
