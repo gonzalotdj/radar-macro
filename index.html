@@ -440,6 +440,7 @@
           ? 'bg-blue-600/20 text-blue-300 border-blue-500/40 font-medium'
           : 'bg-slate-950 text-slate-400 border-slate-800 hover:text-white');
       });
+      document.getElementById('calendario-detalle')?.classList.add('hidden');
       renderizarCalendario();
     }
 
@@ -895,6 +896,30 @@
       document.getElementById('grid-global').innerHTML = gl.map(crearCard).join('');
     }
 
+    let EVENTOS_CAL_VISIBLES = [];
+
+    function mostrarDetalleCalendario(idx) {
+      if (window._calArrastro) return;
+      const e = EVENTOS_CAL_VISIBLES[idx];
+      const box = document.getElementById('calendario-detalle');
+      if (!e || !box) return;
+      const [y, m, d] = e.fecha.split('-');
+      const esAlta = (e.importancia || '').toLowerCase() === 'alta';
+      box.innerHTML = `
+        <div class="flex items-start justify-between gap-3 mb-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-bold font-mono text-blue-300">${d}/${m}/${y}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded border bg-slate-900 border-slate-700 text-slate-200">${e.etiqueta}</span>
+            <span class="text-[10px] ${esAlta ? 'text-amber-400 font-medium' : 'text-slate-400'}">Importancia: ${e.importancia}</span>
+          </div>
+          <button onclick="document.getElementById('calendario-detalle').classList.add('hidden')" class="text-slate-500 hover:text-white shrink-0">✕</button>
+        </div>
+        <p class="font-semibold text-white mb-1">${e.titulo}</p>
+        <p class="text-slate-300 leading-relaxed">${e.motivo || 'Sin descripción adicional.'}</p>
+      `;
+      box.classList.remove('hidden');
+    }
+
     function renderizarCalendario() {
       const cont = document.getElementById('timeline-calendario');
       if (!cont) return;
@@ -926,11 +951,14 @@
         .sort((a, b) => a.fecha.localeCompare(b.fecha));
 
       if (todos.length === 0) {
+        EVENTOS_CAL_VISIBLES = [];
+        document.getElementById('calendario-detalle')?.classList.add('hidden');
         cont.innerHTML = '<p class="text-xs text-slate-500 py-2">No hay eventos futuros registrados para este filtro.</p>';
         return;
       }
 
-      cont.innerHTML = todos.map(e => {
+      EVENTOS_CAL_VISIBLES = todos;
+      cont.innerHTML = todos.map((e, idx) => {
         const [, m, d] = e.fecha.split('-');
         const esAlta = (e.importancia || '').toLowerCase() === 'alta';
         const borde = esAlta ? 'border-t-amber-500' : 'border-t-blue-500';
@@ -938,7 +966,7 @@
           ? 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
           : 'bg-slate-800 text-slate-300 border-slate-700';
         return `
-          <div class="min-w-[220px] max-w-[240px] shrink-0 bg-slate-950/80 border border-slate-800 border-t-2 ${borde} rounded-lg p-3 flex flex-col justify-between">
+          <div onclick="mostrarDetalleCalendario(${idx})" class="min-w-[220px] max-w-[240px] shrink-0 bg-slate-950/80 hover:bg-slate-900 border border-slate-800 hover:border-slate-700 border-t-2 ${borde} rounded-lg p-3 flex flex-col justify-between transition cursor-pointer">
             <div>
               <div class="flex items-center justify-between gap-2 mb-1.5">
                 <span class="text-xs font-bold font-mono text-blue-300">${d}/${m}</span>
@@ -1214,6 +1242,7 @@
 
       el.addEventListener('mousedown', e => {
         arrastrando = true;
+        window._calArrastro = false;
         inicioX = e.pageX - el.offsetLeft;
         scrollInicial = el.scrollLeft;
       });
@@ -1223,9 +1252,11 @@
         if (!arrastrando) return;
         e.preventDefault();
         const x = e.pageX - el.offsetLeft;
+        if (Math.abs(x - inicioX) > 5) window._calArrastro = true;
         el.scrollLeft = scrollInicial - (x - inicioX) * 1.2;
       });
     }
+
     async function iniciar() {
       actualizarReloj();
       setInterval(actualizarReloj, 30000);
