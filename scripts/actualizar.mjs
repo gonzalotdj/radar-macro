@@ -320,6 +320,8 @@ Estructura exacta esperada:
   if (actualizarNoticias) {
     parsed.ultima_actualizacion_noticias_iso = ahora.toISOString();
     parsed.activos = (parsed.activos || []).map(a => {
+      const orig = empresas.find(e => e.nombre === a.nombre);
+      if (orig?.categoria) a.categoria = orig.categoria;
       const py = preciosActualesMapa[a.nombre];
       if (py && py.precio != null) {
         a.momento_precio = {
