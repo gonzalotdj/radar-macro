@@ -264,6 +264,17 @@
               <option value="bono_pesos_tf">Deuda en Pesos (Tasa Fija)</option>
               <option value="bono_pesos_cer">Deuda en Pesos (Ajustada CER)</option>
             </select>
+            <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Categoría</label>
+            <select id="nuevo-categoria" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+              <option value="accion_ar">Acciones Argentinas</option>
+              <option value="accion_ext">Acciones Extranjeras / CEDEARs</option>
+              <option value="bono_ar">Bonos y Letras AR</option>
+              <option value="bono_ext">Bonos Extranjeros</option>
+              <option value="cripto">Criptomonedas</option>
+              <option value="etf_otro">ETFs / Otros</option>
+            </select>
+          </div>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-3">
@@ -279,7 +290,15 @@
           </div>
         </div>
       </div>
-
+      <div id="filtros-activos" class="flex flex-wrap gap-2">
+        <button onclick="setFiltroActivo('todas')" data-cat="todas" class="btn-cat-activo text-xs px-3 py-1.5 rounded-full border bg-blue-600/20 text-blue-300 border-blue-500/40 font-medium">Todos</button>
+        <button onclick="setFiltroActivo('accion_ar')" data-cat="accion_ar" class="btn-cat-activo text-xs px-3 py-1.5 rounded-full border bg-slate-900 text-slate-400 border-slate-800 hover:text-white">Acciones AR</button>
+        <button onclick="setFiltroActivo('accion_ext')" data-cat="accion_ext" class="btn-cat-activo text-xs px-3 py-1.5 rounded-full border bg-slate-900 text-slate-400 border-slate-800 hover:text-white">Acciones Extranjeras</button>
+        <button onclick="setFiltroActivo('bono_ar')" data-cat="bono_ar" class="btn-cat-activo text-xs px-3 py-1.5 rounded-full border bg-slate-900 text-slate-400 border-slate-800 hover:text-white">Bonos y Letras AR</button>
+        <button onclick="setFiltroActivo('bono_ext')" data-cat="bono_ext" class="btn-cat-activo text-xs px-3 py-1.5 rounded-full border bg-slate-900 text-slate-400 border-slate-800 hover:text-white">Bonos Extranjeros</button>
+        <button onclick="setFiltroActivo('cripto')" data-cat="cripto" class="btn-cat-activo text-xs px-3 py-1.5 rounded-full border bg-slate-900 text-slate-400 border-slate-800 hover:text-white">Criptomonedas</button>
+        <button onclick="setFiltroActivo('etf_otro')" data-cat="etf_otro" class="btn-cat-activo text-xs px-3 py-1.5 rounded-full border bg-slate-900 text-slate-400 border-slate-800 hover:text-white">ETFs / Otros</button>
+      </div>
       <div id="lista-activos" class="space-y-2.5"></div>
       <p class="text-[11px] text-slate-500">Referencias: <strong>P/VL</strong> (Precio / Valor Libros): &le;1x barata, 1.1–2.5x moderada, &gt;2.5x exigida. <strong>Deuda/PN</strong> (Pasivo / Patrimonio Neto): &le;1.0 bajo, 1.01–2.0 moderado, &gt;2.0 alto. En bancos y tecnológicas estos ratios suelen ser naturalmente más elevados.</p>
     </section>
@@ -308,6 +327,28 @@
     let ALERTAS_EVALUADAS = [];
     let CHART_TERMOMETRO = null;
     let PRECIOS_LIVE = {}; // { 'YPF': { precio, moneda, fuente }, 'BTC': ... }
+    let FILTRO_CAT_ACTIVO = 'todas';
+    const TICKERS_AR = new Set(['YPF','GGAL','PAM','BMA','BBAR','SUPV','CEPU','EDN','TGS','CRESY','LOMA','IRS','TEO','VIST','BIOX','CAAP','DESP']);
+
+    function obtenerCategoriaActivo(a) {
+      if (a.categoria) return a.categoria;
+      if (a.tipo === 'cripto' || a.perfil === 'cripto') return 'cripto';
+      if (a.tipo === 'estado') return 'bono_ar';
+      const base = (a.ticker || '').split('/')[0].trim().toUpperCase();
+      if (TICKERS_AR.has(base)) return 'accion_ar';
+      return 'accion_ext';
+    }
+
+    function setFiltroActivo(cat) {
+      FILTRO_CAT_ACTIVO = cat;
+      document.querySelectorAll('.btn-cat-activo').forEach(b => {
+        const activo = b.dataset.cat === cat;
+        b.className = 'btn-cat-activo text-xs px-3 py-1.5 rounded-full border transition ' + (activo
+          ? 'bg-blue-600/20 text-blue-300 border-blue-500/40 font-medium'
+          : 'bg-slate-900 text-slate-400 border-slate-800 hover:text-white');
+      });
+      renderizarRadar();
+    }
 
     const NOMBRES_PERFIL = {
       energia: 'Energía',
@@ -679,7 +720,17 @@
     }
 
     function renderizarRadar() {
-      document.getElementById('lista-activos').innerHTML = (DATA.activos || []).map(a => {
+      const activosFiltrados = (DATA.activos || [])
+        .filter(a => FILTRO_CAT_ACTIVO === 'todas' || obtenerCategoriaActivo(a) === FILTRO_CAT_ACTIVO)
+        .sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '', 'es', { sensitivity: 'base' }));
+
+      const contActivos = document.getElementById('lista-activos');
+      if (activosFiltrados.length === 0) {
+        contActivos.innerHTML = '<div class="bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">No hay activos registrados en esta categoría.</div>';
+        return;
+      }
+
+      contActivos.innerHTML = activosFiltrados.map(a => {
         const est = ESTILOS_ESTADO[a.situacion_propia?.estado] || ESTILOS_ESTADO.amarillo;
         const tickerBase = a.ticker.split('/')[0].trim().toUpperCase();
         const live = PRECIOS_LIVE[tickerBase];
@@ -887,9 +938,10 @@
       const tipo = document.getElementById('nuevo-tipo').value;
       const perfil = document.getElementById('nuevo-perfil').value;
       const msg = document.getElementById('msg-agregar');
+      const categoria = document.getElementById('nuevo-categoria').value;
       if (!nombre || !ticker) { msg.textContent = 'Completá nombre y ticker.'; return; }
 
-      const nuevo = { nombre, ticker, tipo, perfil };
+      const nuevo = { nombre, ticker, tipo, perfil, categoria };
       msg.textContent = 'Guardando...';
       try {
         await modificarEmpresasGH(lista => [...lista, nuevo], `Agregar ${nombre} (${ticker})`);
