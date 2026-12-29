@@ -275,7 +275,19 @@ Estructura exacta esperada:
   const match = rawText.match(/\{[\s\S]*\}/);
   if (!match) throw new Error('La respuesta no contiene un JSON válido.');
 
-  const parsed = JSON.parse(match[0]);
+  let parsed;
+  try {
+    parsed = JSON.parse(match[0]);
+  } catch {
+    const limpio = match[0].replace(/"(?:\\.|[^"\\])*"/g, str =>
+      str
+        .replace(/\r/g, '\\r')
+        .replace(/\n/g, '\\n')
+        .replace(/\t/g, '\\t')
+        .replace(/[\u0000-\u001F]/g, '')
+    );
+    parsed = JSON.parse(limpio);
+  }
   parsed.ultima_actualizacion_iso = ahora.toISOString();
   parsed.dolares = dolares;
 
