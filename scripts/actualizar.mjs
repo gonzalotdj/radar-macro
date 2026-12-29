@@ -281,17 +281,23 @@ Estructura exacta esperada:
 }
 `;
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${API_KEY}`;
-  const response = await fetch(url, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
-    })
-  });
-
-  if (!response.ok) {
+const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${API_KEY}`;
+  let response;
+  for (let intento = 1; intento <= 3; intento++) {
+    response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
+      })
+    });
+    if (response.ok) break;
+    if ((response.status === 503 || response.status === 429) && intento < 3) {
+      console.warn(`API ocupada (${response.status}). Reintentando en 15s (intento ${intento}/3)...`);
+      await new Promise(r => setTimeout(r, 15000));
+      continue;
+    }
     const errText = await response.text();
     throw new Error(`Error de API (${response.status}): ${errText}`);
   }
