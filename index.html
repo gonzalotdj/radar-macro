@@ -148,15 +148,52 @@
       </div>
     </section>
 
-    <!-- VISTA 2: VARIABLES MACRO -->
+<!-- VISTA 2: VARIABLES MACRO -->
     <section id="vista-variables" class="space-y-6 hidden">
-      <div>
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Estado</label>
+          <select id="filtro-var-estado" onchange="renderizarVariables()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500">
+            <option value="todos">Todos los estados</option>
+            <option value="rojo">Alerta (Urgente)</option>
+            <option value="amarillo">Precaución</option>
+            <option value="verde">Favorable</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Región</label>
+          <select id="filtro-var-region" onchange="renderizarVariables()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500">
+            <option value="todas">Argentina y Global</option>
+            <option value="AR">Solo Argentina</option>
+            <option value="GLOBAL">Solo Contexto Global</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Bloque / Temática</label>
+          <select id="filtro-var-bloque" onchange="renderizarVariables()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500">
+            <option value="todos">Todos los bloques</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-[11px] text-slate-400 mb-1">Ordenar por</label>
+          <select id="filtro-var-orden" onchange="renderizarVariables()" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500">
+            <option value="urgencia">Urgencia (Alerta → Favorable)</option>
+            <option value="favorable">Favorable → Alerta</option>
+            <option value="nombre">Nombre (A–Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="bloque-grid-ar">
         <h2 class="text-base font-semibold text-white mb-3">Argentina</h2>
         <div id="grid-ar" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
       </div>
-      <div>
+      <div id="bloque-grid-global">
         <h2 class="text-base font-semibold text-white mb-3">Contexto Global</h2>
         <div id="grid-global" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+      <div id="variables-vacio" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">
+        Ninguna variable coincide con los filtros seleccionados.
       </div>
     </section>
 
@@ -562,7 +599,17 @@
       document.getElementById('kpi-vigilancia').textContent = ALERTAS_EVALUADAS.filter(a => a.nivel === 'vigilancia').length;
       document.getElementById('kpi-positivas').textContent = ALERTAS_EVALUADAS.filter(a => a.tipo === 'positiva' && a.nivel === 'activa').length;
 
-      document.getElementById('lista-alertas').innerHTML = ALERTAS_EVALUADAS.map(a => {
+      const alertasActivas = ALERTAS_EVALUADAS
+        .filter(a => a.nivel === 'activa')
+        .sort((a, b) => (a.tipo === 'riesgo' ? 0 : 1) - (b.tipo === 'riesgo' ? 0 : 1));
+
+      const contAlertas = document.getElementById('lista-alertas');
+      if (alertasActivas.length === 0) {
+        contAlertas.innerHTML = '<div class="md:col-span-2 bg-slate-900 border border-slate-800 rounded-xl p-6 text-center text-xs text-slate-400">No hay alertas activas en este momento.</div>';
+        return;
+      }
+
+      contAlertas.innerHTML = alertasActivas.map(a => {
         let borde = 'border-slate-800 opacity-60', etiqueta = '<span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-400">Inactiva</span>', bordeContexto = 'border-slate-700';
         if (a.nivel === 'activa' && a.tipo === 'riesgo') { borde = 'border-rose-500/40 bg-rose-950/10'; etiqueta = '<span class="text-xs px-2 py-0.5 rounded bg-rose-500/20 text-rose-400 font-medium">Activa (Riesgo)</span>'; bordeContexto = 'border-rose-500/50'; }
         else if (a.nivel === 'activa' && a.tipo === 'positiva') { borde = 'border-emerald-500/40 bg-emerald-950/10'; etiqueta = '<span class="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-medium">Activa (Favorable)</span>'; bordeContexto = 'border-emerald-500/50'; }
@@ -603,8 +650,32 @@
           </div>
         `;
       };
-      document.getElementById('grid-ar').innerHTML = (DATA.variables || []).filter(v => v.region === 'AR').map(crearCard).join('');
-      document.getElementById('grid-global').innerHTML = (DATA.variables || []).filter(v => v.region === 'GLOBAL').map(crearCard).join('');
+      const fEstado = document.getElementById('filtro-var-estado')?.value || 'todos';
+      const fRegion = document.getElementById('filtro-var-region')?.value || 'todas';
+      const fBloque = document.getElementById('filtro-var-bloque')?.value || 'todos';
+      const fOrden = document.getElementById('filtro-var-orden')?.value || 'urgencia';
+
+      const pesoUrgencia = { rojo: 0, amarillo: 1, verde: 2 };
+      const filtradas = (DATA.variables || [])
+        .filter(v => fEstado === 'todos' || v.estado === fEstado)
+        .filter(v => fRegion === 'todas' || v.region === fRegion)
+        .filter(v => fBloque === 'todos' || v.bloque === fBloque)
+        .sort((a, b) => {
+          if (fOrden === 'nombre') return (a.nombre || '').localeCompare(b.nombre || '', 'es');
+          const diff = (pesoUrgencia[a.estado] ?? 1) - (pesoUrgencia[b.estado] ?? 1);
+          if (diff !== 0) return fOrden === 'favorable' ? -diff : diff;
+          return (a.nombre || '').localeCompare(b.nombre || '', 'es');
+        });
+
+      const ar = filtradas.filter(v => v.region === 'AR');
+      const gl = filtradas.filter(v => v.region === 'GLOBAL');
+
+      document.getElementById('bloque-grid-ar').classList.toggle('hidden', ar.length === 0);
+      document.getElementById('bloque-grid-global').classList.toggle('hidden', gl.length === 0);
+      document.getElementById('variables-vacio').classList.toggle('hidden', filtradas.length > 0);
+
+      document.getElementById('grid-ar').innerHTML = ar.map(crearCard).join('');
+      document.getElementById('grid-global').innerHTML = gl.map(crearCard).join('');
     }
 
     function renderizarRadar() {
@@ -858,6 +929,9 @@
         ALERTAS_EVALUADAS = evaluarAlertas(DATA.variables || []);
         renderizarInicio();
         renderizarResumen();
+        const bloques = [...new Set((DATA.variables || []).map(v => v.bloque).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+        document.getElementById('filtro-var-bloque').innerHTML = '<option value="todos">Todos los bloques</option>' +
+          bloques.map(b => `<option value="${b}">${b}</option>`).join('');
         renderizarVariables();
         renderizarRadar();
         const select = document.getElementById('selector-activo');
