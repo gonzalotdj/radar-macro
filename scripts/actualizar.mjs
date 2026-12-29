@@ -175,6 +175,7 @@ Para cada activo incluí:
 - "fundamentales": solo para empresas (para estado/cripto poné null). Incluí:
   - "valor_libros": Valor Libros por Acción ((Activo - Pasivo) / acciones en circulación) en la misma moneda que precio_actual. Si no surge de los titulares, conservá el valor de fundamentales_previos o poné null (NO inventes).
   - "ratio_endeudamiento": Ratio de endeudamiento (Pasivo / (Activo - Pasivo), ej. 1.25 para 125%). Si no surge de los titulares, conservá el previo o poné null (NO inventes).
+  - "interpretacion": Texto claro y objetivo de MÁXIMO 3 líneas (hasta 260 caracteres) explicando cómo leer estos dos indicadores según el sector y negocio de esta empresa, y si hoy la favorecen o perjudican (ej. en bancos el endeudamiento alto es normal porque los depósitos cuentan como pasivo; en tecnológicas el P/VL suele ser alto por su potencial de crecimiento).
 - "noticias": 2 a 3 noticias reales tomadas de los titulares entregados.
 - "agenda_proxima": 1 a 3 eventos futuros mencionados en los titulares (o de la agenda previa si siguen vigentes) con fecha YYYY-MM-DD e importancia "Alta" o "Media".
 - "agenda_historial": 1 a 2 eventos pasados recientes con un "resumen" de 5 a 12 líneas. Conservá el historial previo si sigue siendo relevante: ${JSON.stringify(datosPrevios.activos?.map(a => ({ nombre: a.nombre, historial: a.agenda_historial })) || [])}
@@ -200,6 +201,7 @@ IMPORTANTE: En esta corrida NO incluyas el campo "activos" en el JSON.
       "fundamentales": {
         "valor_libros": 28.4,
         "ratio_endeudamiento": 1.35
+        "interpretacion": "En el sector energético es habitual un endeudamiento moderado por las fuertes inversiones en infraestructura. Cotizar cerca de su valor libros ofrece respaldo frente a la volatilidad del precio del crudo."
       },
       "situacion_propia": {
         "estado": "verde",
