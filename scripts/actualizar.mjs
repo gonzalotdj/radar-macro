@@ -42,7 +42,7 @@ async function obtenerDolares() {
   if (!Array.isArray(lista)) return datosPrevios.dolares || null;
   const buscar = casa => {
     const item = lista.find(d => d.casa === casa);
-    return item ? { compra: item.compra, venta: item.venta } : null;
+    return item ? { compra: item.compra, venta: item.venta, fechaActualizacion: item.fechaActualizacion || null } : null;
   };
   return {
     oficial: buscar('oficial'),
@@ -108,7 +108,7 @@ const nombresActuales = empresas.map(e => e.nombre).sort().join('|');
 const listaModificada = nombresPrevios !== nombresActuales;
 const actualizarNoticias = esManual || listaModificada || horaArg === 8 || horaArg === 15;
 
-console.log(`Hora Argentina: ${horaArg} hs | Modo: ${actualizarNoticias ? 'COMPLETO (Macro + Activos)' : 'SOLO MACRO'}`);
+console.log(`Hora Argentina: ${horaArg} hs | Modo: ${actualizarNoticias ? 'COMPLETO (Macro + Activos)' : 'SOLO MACRO + PRECIOS'}`);
 
 async function actualizar() {
   console.log('Descargando datos desde APIs públicas y RSS...');
@@ -126,6 +126,17 @@ async function actualizar() {
     obtenerNoticiasRSS('Reserva Federal FED tasa interes EEUU inflacion', 5)
   ]);
 
+  // Actualizar precios de empresas en TODAS las corridas (sin costo de Gemini)
+  const preciosActualesMapa = {};
+  await Promise.all(
+    empresas.map(async e => {
+      if (e.tipo === 'empresa') {
+        const primerTicker = e.ticker.split('/')[0].trim();
+        preciosActualesMapa[e.nombre] = await obtenerYahoo(primerTicker);
+      }
+    })
+  );
+
   const contextoDatos = {
     fecha_hoy: hoy,
     dolares_ars: dolares,
@@ -140,11 +151,8 @@ async function actualizar() {
     datosActivosExtra = await Promise.all(
       empresas.map(async e => {
         const primerTicker = e.ticker.split('/')[0].trim();
-        const [precio, titulares] = await Promise.all([
-          e.tipo === 'empresa' ? obtenerYahoo(primerTicker) : Promise.resolve(null),
-          obtenerNoticiasRSS(`${e.nombre} ${primerTicker} argentina`, 5)
-        ]);
-        return { ...e, precio_yahoo: precio, titulares };
+        const titulares = await obtenerNoticiasRSS(`${e.nombre} ${primerTicker} accion balance precio objetivo`, 6);
+        return { ...e, precio_yahoo: preciosActualesMapa[e.nombre] || null, titulares };
       })
     );
   }
@@ -155,7 +163,7 @@ Además, actualizá el seguimiento de estos activos usando EXCLUSIVAMENTE los pr
 ${JSON.stringify(datosActivosExtra, null, 2)}
 
 Para cada activo incluí:
-- "momento_precio": usá los valores de precio_yahoo si existen; si es null (como bonos locales), poné null en los números.
+- "momento_precio": usá los valores de precio_yahoo si existen; si es null, poné null. Además incluí "valor_intrinseco" (número puro en la misma moneda que precio_actual) SOLO si en los titulares hay un precio objetivo de consenso o valuación real (si no, poné null) y "valor_intrinseco_nota" (ej. "Precio objetivo consenso").
 - "noticias": 2 a 3 noticias reales tomadas de los titulares entregados.
 - "agenda_proxima": 1 a 3 eventos futuros mencionados en los titulares (o de la agenda previa si siguen vigentes) con fecha YYYY-MM-DD e importancia "Alta" o "Media".
 - "agenda_historial": 1 a 2 eventos pasados recientes con un "resumen" de 5 a 12 líneas. Conservá el historial previo si sigue siendo relevante: ${JSON.stringify(datosPrevios.activos?.map(a => ({ nombre: a.nombre, historial: a.agenda_historial })) || [])}
@@ -164,22 +172,71 @@ Para cada activo incluí:
 IMPORTANTE: En esta corrida NO incluyas el campo "activos" en el JSON.
 `;
 
+  const estructuraActivos = actualizarNoticias
+    ? `,
+  "activos": [
+    {
+      "nombre": "YPF",
+      "ticker": "YPF",
+      "tipo": "empresa",
+      "perfil": "energia",
+      "momento_precio": {
+        "precio_actual": 38.5,
+        "min_52s": 16.2,
+        "max_52s": 42.0,
+        "moneda": "USD",
+        "referencia": "ADR en NYSE",
+        "valor_intrinseco": 45.0,
+        "valor_intrinseco_nota": "Precio objetivo consenso"
+      },
+      "situacion_propia": {
+        "estado": "verde",
+        "motivo": "Explicación clara de por qué se asigna este estado."
+      },
+      "noticias": [
+        {
+          "fecha": "YYYY-MM-DD",
+          "titular": "Título claro de la noticia",
+          "tipo": "Inversiones | Balance | Regulatorio | Deuda",
+          "resumen": "2 o 3 líneas explicando el hecho y su relevancia.",
+          "impacto": "Positivo | Neutral | Negativo"
+        }
+      ],
+      "agenda_proxima": [
+        {
+          "fecha": "YYYY-MM-DD",
+          "titulo": "Nombre del evento",
+          "importancia": "Alta",
+          "motivo": "Por qué conviene seguir esta fecha."
+        }
+      ],
+      "agenda_historial": [
+        {
+          "fecha": "YYYY-MM-DD",
+          "titulo": "Nombre del evento pasado",
+          "resumen": "Resumen detallado de entre 5 y 12 líneas con lo ocurrido, cifras clave y conclusión."
+        }
+      ]
+    }
+  ]`
+    : '';
+
   const prompt = `
 Hoy es ${hoy}. Actuá como un analista económico y financiero con tono profesional, claro y accesible (español neutro/argentino, sin jerga excesiva ni lenguaje informal).
 
-REGLA CRÍTICA DE VERACIDAD: No tenés acceso a internet. Basate ÚNICAMENTE en los datos y titulares reales que te paso abajo. Si para alguna de las 28 variables no hay un dato nuevo en las APIs ni en los titulares, conservá el valor de "variables_previas_como_respaldo" o indicá "Sin dato nuevo en el corte" en lugar de inventar números.
+REGLA CRÍTICA DE VERACIDAD: No tenés acceso a internet. Basate ÚNICAMENTE en los datos y titulares reales que te paso abajo. Si para alguna variable o valor intrínseco no hay dato nuevo en las APIs ni en los titulares, conservá el valor previo o poné "Sin dato nuevo en el corte" (o null en números) en lugar de inventar.
 
 DATOS REALES RECOLECTADOS:
 ${JSON.stringify(contextoDatos, null, 2)}
 ${seccionActivosPrompt}
 
 Reglas estrictas para el JSON:
-1. Devolvé ÚNICAMENTE un bloque JSON válido, sin texto adicional antes ni después.
-2. El campo "estado" solo puede ser: "verde" (favorable/estable), "amarillo" (precaución/mixto) o "rojo" (alerta/tensión).
+1. Devolvé ÚNICAMENTE un objeto JSON válido, sin texto adicional. Respetá EXACTAMENTE los nombres de las claves en español mostradas en la estructura.
+2. El campo "estado" solo puede ser: "verde", "amarillo" o "rojo".
 3. En "variables" incluí EXACTAMENTE estos 28 IDs (19 de Argentina, 9 globales):
    AR: compras_bcra, reservas_netas, meta_fmi, vencimientos_usd, resultado_fiscal, base_monetaria, tasa_real, rollover_pesos, tcrm, brecha, balanza_comercial, balanza_energetica, ipc_nucleo, rem, actividad_emae, agro, pbi, salarios_reales, riesgo_pais.
    GLOBAL: tasa_fed, cpi_eeuu, empleo_eeuu, us10y, dxy, commodities, usd_brl, pmi_china, vix.
-4. En "contexto_alertas", incluí un resumen de coyuntura (3 a 5 líneas, máximo 380 caracteres) solo para las alertas activas o en vigilancia (al menos 2 variables relacionadas). Si está inactiva, omitila.
+4. En "contexto_alertas", incluí un resumen de coyuntura (3 a 5 líneas, máximo 380 caracteres) solo para alertas activas o en vigilancia (al menos 2 variables relacionadas). Si está inactiva, omitila.
    IDs válidos: presion_cambiaria, estres_deuda, enfriamiento, rebote_inflacion, viento_frente, atraso_cambiario, fragilidad_reservas, tension_pesos, deterioro_consumo, frente_agro, fed_restrictiva, fuga_calidad, viento_cola, carry_favorable, impulso_exportador.
 5. En "analisis_diario":
    - "puntaje": entero del 1 al 100.
@@ -194,7 +251,7 @@ Estructura exacta esperada:
   "contexto_alertas": { "presion_cambiaria": "..." },
   "variables": [
     { "id": "compras_bcra", "nombre": "Compra de reservas (BCRA)", "region": "AR", "bloque": "Externo y Cambiario", "valor": "...", "estado": "verde", "fuente": "...", "detalle": "..." }
-  ]${actualizarNoticias ? ',\n  "activos": [ { "nombre": "...", "ticker": "...", "tipo": "empresa", "perfil": "energia", "momento_precio": { "precio_actual": null, "min_52s": null, "max_52s": null, "moneda": "USD", "referencia": "" }, "situacion_propia": { "estado": "verde", "motivo": "..." }, "noticias": [], "agenda_proxima": [], "agenda_historial": [] } ]' : ''}
+  ]${estructuraActivos}
 }
 `;
 
@@ -204,7 +261,7 @@ Estructura exacta esperada:
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { temperature: 0.2 }
+      generationConfig: { temperature: 0.2, responseMimeType: 'application/json' }
     })
   });
 
@@ -235,8 +292,38 @@ Estructura exacta esperada:
 
   if (actualizarNoticias) {
     parsed.ultima_actualizacion_noticias_iso = ahora.toISOString();
+    // Asegurar que los precios exactos de Yahoo prevalezcan sobre cualquier texto
+    parsed.activos = (parsed.activos || []).map(a => {
+      const py = preciosActualesMapa[a.nombre];
+      if (py && py.precio != null) {
+        a.momento_precio = {
+          ...(a.momento_precio || {}),
+          precio_actual: py.precio,
+          min_52s: py.min_52s ?? a.momento_precio?.min_52s ?? null,
+          max_52s: py.max_52s ?? a.momento_precio?.max_52s ?? null,
+          moneda: py.moneda || a.momento_precio?.moneda || 'USD'
+        };
+      }
+      return a;
+    });
   } else {
-    parsed.activos = datosPrevios.activos || [];
+    // Conservar noticias/agenda/valor intrínseco previos, pero actualizar el precio
+    parsed.activos = (datosPrevios.activos || []).map(a => {
+      const py = preciosActualesMapa[a.nombre];
+      if (py && py.precio != null) {
+        return {
+          ...a,
+          momento_precio: {
+            ...(a.momento_precio || {}),
+            precio_actual: py.precio,
+            min_52s: py.min_52s ?? a.momento_precio?.min_52s ?? null,
+            max_52s: py.max_52s ?? a.momento_precio?.max_52s ?? null,
+            moneda: py.moneda || a.momento_precio?.moneda || 'USD'
+          }
+        };
+      }
+      return a;
+    });
     parsed.ultima_actualizacion_noticias_iso = datosPrevios.ultima_actualizacion_noticias_iso || null;
   }
 
