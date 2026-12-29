@@ -42,7 +42,7 @@ async function obtenerDolares() {
   if (!Array.isArray(lista)) return datosPrevios.dolares || null;
   const buscar = casa => {
     const item = lista.find(d => d.casa === casa);
-    return item ? { compra: item.compra, venta: item.venta, fechaActualizacion: item.fechaActualizacion || null } : null;
+    return item ? { compra: item.compra, venta: item.venta } : null;
   };
   return {
     oficial: buscar('oficial'),
@@ -126,7 +126,6 @@ async function actualizar() {
     obtenerNoticiasRSS('Reserva Federal FED tasa interes EEUU inflacion', 5)
   ]);
 
-  // Actualizar precios de empresas en TODAS las corridas (sin costo de Gemini)
   const preciosActualesMapa = {};
   await Promise.all(
     empresas.map(async e => {
@@ -151,19 +150,31 @@ async function actualizar() {
     datosActivosExtra = await Promise.all(
       empresas.map(async e => {
         const primerTicker = e.ticker.split('/')[0].trim();
-        const titulares = await obtenerNoticiasRSS(`${e.nombre} ${primerTicker} accion balance precio objetivo`, 6);
-        return { ...e, precio_yahoo: preciosActualesMapa[e.nombre] || null, titulares };
+        const consulta = e.tipo === 'cripto'
+          ? `${e.nombre} ${primerTicker} cripto mercado`
+          : `${e.nombre} ${primerTicker} balance patrimonio neto deuda valor libros`;
+        const titulares = await obtenerNoticiasRSS(consulta, 6);
+        const previo = (datosPrevios.activos || []).find(a => a.nombre === e.nombre);
+        return {
+          ...e,
+          precio_yahoo: preciosActualesMapa[e.nombre] || null,
+          fundamentales_previos: previo?.fundamentales || null,
+          titulares
+        };
       })
     );
   }
 
   const seccionActivosPrompt = actualizarNoticias
     ? `
-Además, actualizá el seguimiento de estos activos usando EXCLUSIVAMENTE los precios y titulares entregados:
+Además, actualizá el seguimiento de estos activos usando EXCLUSIVAMENTE los precios, datos previos y titulares entregados:
 ${JSON.stringify(datosActivosExtra, null, 2)}
 
 Para cada activo incluí:
-- "momento_precio": usá los valores de precio_yahoo si existen; si es null, poné null. Además incluí "valor_intrinseco" (número puro en la misma moneda que precio_actual) SOLO si en los titulares hay un precio objetivo de consenso o valuación real (si no, poné null) y "valor_intrinseco_nota" (ej. "Precio objetivo consenso").
+- "momento_precio": usá los valores de precio_yahoo si existen; si es null, poné null.
+- "fundamentales": solo para empresas (para estado/cripto poné null). Incluí:
+  - "valor_libros": Valor Libros por Acción ((Activo - Pasivo) / acciones en circulación) en la misma moneda que precio_actual. Si no surge de los titulares, conservá el valor de fundamentales_previos o poné null (NO inventes).
+  - "ratio_endeudamiento": Ratio de endeudamiento (Pasivo / (Activo - Pasivo), ej. 1.25 para 125%). Si no surge de los titulares, conservá el previo o poné null (NO inventes).
 - "noticias": 2 a 3 noticias reales tomadas de los titulares entregados.
 - "agenda_proxima": 1 a 3 eventos futuros mencionados en los titulares (o de la agenda previa si siguen vigentes) con fecha YYYY-MM-DD e importancia "Alta" o "Media".
 - "agenda_historial": 1 a 2 eventos pasados recientes con un "resumen" de 5 a 12 líneas. Conservá el historial previo si sigue siendo relevante: ${JSON.stringify(datosPrevios.activos?.map(a => ({ nombre: a.nombre, historial: a.agenda_historial })) || [])}
@@ -184,10 +195,11 @@ IMPORTANTE: En esta corrida NO incluyas el campo "activos" en el JSON.
         "precio_actual": 38.5,
         "min_52s": 16.2,
         "max_52s": 42.0,
-        "moneda": "USD",
-        "referencia": "ADR en NYSE",
-        "valor_intrinseco": 45.0,
-        "valor_intrinseco_nota": "Precio objetivo consenso"
+        "moneda": "USD"
+      },
+      "fundamentales": {
+        "valor_libros": 28.4,
+        "ratio_endeudamiento": 1.35
       },
       "situacion_propia": {
         "estado": "verde",
@@ -214,7 +226,7 @@ IMPORTANTE: En esta corrida NO incluyas el campo "activos" en el JSON.
         {
           "fecha": "YYYY-MM-DD",
           "titulo": "Nombre del evento pasado",
-          "resumen": "Resumen detallado de entre 5 y 12 líneas con lo ocurrido, cifras clave y conclusión."
+          "resumen": "Resumen detallado de entre 5 y 12 líneas."
         }
       ]
     }
@@ -224,14 +236,14 @@ IMPORTANTE: En esta corrida NO incluyas el campo "activos" en el JSON.
   const prompt = `
 Hoy es ${hoy}. Actuá como un analista económico y financiero con tono profesional, claro y accesible (español neutro/argentino, sin jerga excesiva ni lenguaje informal).
 
-REGLA CRÍTICA DE VERACIDAD: No tenés acceso a internet. Basate ÚNICAMENTE en los datos y titulares reales que te paso abajo. Si para alguna variable o valor intrínseco no hay dato nuevo en las APIs ni en los titulares, conservá el valor previo o poné "Sin dato nuevo en el corte" (o null en números) en lugar de inventar.
+REGLA CRÍTICA DE VERACIDAD: No tenés acceso a internet. Basate ÚNICAMENTE en los datos y titulares reales que te paso abajo. Si no hay dato nuevo para alguna variable o fundamental, conservá el valor previo o poné "Sin dato nuevo en el corte" (o null en números) en lugar de inventar.
 
 DATOS REALES RECOLECTADOS:
 ${JSON.stringify(contextoDatos, null, 2)}
 ${seccionActivosPrompt}
 
 Reglas estrictas para el JSON:
-1. Devolvé ÚNICAMENTE un objeto JSON válido, sin texto adicional. Respetá EXACTAMENTE los nombres de las claves en español mostradas en la estructura.
+1. Devolvé ÚNICAMENTE un objeto JSON válido, sin texto adicional. Respetá EXACTAMENTE los nombres de las claves en español.
 2. El campo "estado" solo puede ser: "verde", "amarillo" o "rojo".
 3. En "variables" incluí EXACTAMENTE estos 28 IDs (19 de Argentina, 9 globales):
    AR: compras_bcra, reservas_netas, meta_fmi, vencimientos_usd, resultado_fiscal, base_monetaria, tasa_real, rollover_pesos, tcrm, brecha, balanza_comercial, balanza_energetica, ipc_nucleo, rem, actividad_emae, agro, pbi, salarios_reales, riesgo_pais.
@@ -241,7 +253,7 @@ Reglas estrictas para el JSON:
 5. En "analisis_diario":
    - "puntaje": entero del 1 al 100.
    - "etiqueta": título breve de 2 a 4 palabras.
-   - "resumen": análisis de 10 a 20 renglones (140 a 220 palabras, 2 o 3 párrafos separados por \\n\\n) explicando el puntaje.
+   - "resumen": análisis de 10 a 20 renglones (140 a 220 palabras, 2 o 3 párrafos separados por \\n\\n).
 
 Estructura exacta esperada:
 {
@@ -288,6 +300,7 @@ Estructura exacta esperada:
     );
     parsed = JSON.parse(limpio);
   }
+
   parsed.ultima_actualizacion_iso = ahora.toISOString();
   parsed.dolares = dolares;
 
@@ -304,7 +317,6 @@ Estructura exacta esperada:
 
   if (actualizarNoticias) {
     parsed.ultima_actualizacion_noticias_iso = ahora.toISOString();
-    // Asegurar que los precios exactos de Yahoo prevalezcan sobre cualquier texto
     parsed.activos = (parsed.activos || []).map(a => {
       const py = preciosActualesMapa[a.nombre];
       if (py && py.precio != null) {
@@ -319,7 +331,6 @@ Estructura exacta esperada:
       return a;
     });
   } else {
-    // Conservar noticias/agenda/valor intrínseco previos, pero actualizar el precio
     parsed.activos = (datosPrevios.activos || []).map(a => {
       const py = preciosActualesMapa[a.nombre];
       if (py && py.precio != null) {
