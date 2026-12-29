@@ -200,7 +200,7 @@ IMPORTANTE: En esta corrida NO incluyas el campo "activos" en el JSON.
       },
       "fundamentales": {
         "valor_libros": 28.4,
-        "ratio_endeudamiento": 1.35
+        "ratio_endeudamiento": 1.35,
         "interpretacion": "En el sector energético es habitual un endeudamiento moderado por las fuertes inversiones en infraestructura. Cotizar cerca de su valor libros ofrece respaldo frente a la volatilidad del precio del crudo."
       },
       "situacion_propia": {
