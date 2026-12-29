@@ -8,6 +8,7 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <style>
     body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    summary::-webkit-details-marker { display: none; }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen">
@@ -40,17 +41,29 @@
       </p>
     </div>
 
-    <!-- VISTA 0: INICIO (PANTALLA PRINCIPAL) -->
+    <!-- VISTA 0: INICIO -->
     <section id="vista-inicio" class="space-y-6 hidden">
-      <!-- Fecha destacada -->
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 bg-slate-900/60 border border-slate-800 rounded-xl px-5 py-3">
-        <p class="text-sm text-slate-300">Datos actualizados al <strong id="inicio-fecha" class="text-white">-</strong> (hora de Argentina)</p>
+        <p class="text-sm text-slate-300">Datos macro al <strong id="inicio-fecha" class="text-white">-</strong> (hora de Argentina)</p>
         <p class="text-xs text-slate-500">Corridas automáticas: 08:00, 10:00, 12:00 y 15:00 hs</p>
       </div>
 
-      <!-- Cotizaciones del dólar con brecha -->
+      <!-- Cotizaciones del dólar EN VIVO -->
       <div>
-        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400 mb-3">Cotizaciones del Dólar (ARS)</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-400">Cotizaciones del Dólar (ARS)</h2>
+            <span id="badge-dolar-vivo" class="hidden inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> En vivo
+            </span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span id="hora-dolar-vivo" class="text-[11px] text-slate-500"></span>
+            <button onclick="actualizarDolaresEnVivo()" id="btn-refresh-dolar" class="text-xs text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 px-2.5 py-1 rounded-lg transition">
+              ↻ Actualizar
+            </button>
+          </div>
+        </div>
         <div id="grid-dolares" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </div>
 
@@ -68,7 +81,7 @@
         <div id="inicio-alertas-lista" class="flex flex-wrap gap-2"></div>
       </div>
 
-      <!-- Análisis diario: Termómetro + Resumen -->
+      <!-- Análisis diario -->
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-6 space-y-6">
         <div class="border-b border-slate-800 pb-3">
           <h2 class="text-base font-semibold text-white">Análisis Diario de la Economía Argentina</h2>
@@ -76,7 +89,6 @@
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <!-- Termómetro -->
           <div class="lg:col-span-4 bg-slate-950/70 border border-slate-800 rounded-xl p-5 space-y-4">
             <div class="flex items-baseline justify-between gap-2">
               <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Termómetro</span>
@@ -98,14 +110,12 @@
             </div>
           </div>
 
-          <!-- Resumen diario -->
           <div class="lg:col-span-8 space-y-2">
             <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Resumen y fundamentos del día</h3>
             <div id="termometro-resumen" class="text-sm text-slate-200 leading-relaxed whitespace-pre-line"></div>
           </div>
         </div>
 
-        <!-- Gráfico de evolución diaria -->
         <div class="pt-4 border-t border-slate-800">
           <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
             <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Evolución diaria del termómetro</h3>
@@ -142,7 +152,7 @@
 
       <div>
         <h3 class="text-base font-semibold text-white mb-1">Motor de Alertas Combinadas</h3>
-        <p class="text-xs text-slate-400 mb-4">Una alerta se activa cuando coinciden al menos 3 señales en la misma dirección, evitando reaccionar a datos aislados. Con 2 señales queda en vigilancia.</p>
+        <p class="text-xs text-slate-400 mb-4">Una alerta se activa cuando coinciden al menos 3 señales en la misma dirección. Con 2 señales queda en vigilancia.</p>
         <div id="lista-alertas" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       </div>
     </section>
@@ -160,12 +170,94 @@
     </section>
 
     <!-- VISTA 3: EMPRESAS Y AGENDA -->
-    <section id="vista-radar" class="space-y-6 hidden">
-      <div class="bg-slate-900/60 border border-slate-800 rounded-lg px-4 py-3 text-xs text-slate-400 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <span>Para agregar o quitar empresas de esta lista, editá el archivo <code class="text-slate-200 bg-slate-800 px-1.5 py-0.5 rounded">empresas.json</code> en tu repositorio de GitHub.</span>
-        <span class="text-slate-300 shrink-0">Última actualización de noticias: <strong id="fecha-noticias" class="text-white">-</strong></span>
+    <section id="vista-radar" class="space-y-4 hidden">
+      <div class="bg-slate-900/80 border border-slate-800 rounded-xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="text-xs text-slate-400">
+          <p>Hacé clic sobre cualquier activo para desplegar noticias, agenda e historial.</p>
+          <p class="mt-0.5 text-slate-300">Última actualización de noticias: <strong id="fecha-noticias" class="text-white">-</strong></p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button onclick="togglePanelAgregar()" class="text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg transition">
+            + Agregar empresa
+          </button>
+          <button onclick="togglePanelToken()" id="btn-config-gh" class="text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-3 py-1.5 rounded-lg transition">
+            ⚙ Conectar GitHub
+          </button>
+        </div>
       </div>
-      <div id="lista-activos" class="space-y-6"></div>
+
+      <!-- Panel Token GitHub (opcional, guardado solo en localStorage) -->
+      <div id="panel-token" class="hidden bg-slate-900 border border-slate-700 rounded-xl p-4 space-y-3">
+        <div class="flex justify-between items-start gap-2">
+          <div>
+            <h3 class="text-sm font-semibold text-white">Conexión con GitHub (solo en este navegador)</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Pegá un <em>Fine-grained Personal Access Token</em> con permiso de escritura en <code>Contents</code> solo para el repo <code>radar-macro</code>. Se guarda en tu navegador y nunca se publica.</p>
+          </div>
+          <button onclick="togglePanelToken()" class="text-slate-400 hover:text-white text-sm">✕</button>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input type="password" id="input-gh-token" placeholder="github_pat_..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500" />
+          <button onclick="guardarTokenGH()" class="text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg">Guardar</button>
+          <button onclick="borrarTokenGH()" class="text-xs font-medium bg-slate-800 hover:bg-rose-900/50 text-slate-300 border border-slate-700 px-3 py-2 rounded-lg">Desconectar</button>
+        </div>
+        <p id="msg-token" class="text-xs text-slate-400"></p>
+      </div>
+
+      <!-- Panel Agregar Empresa -->
+      <div id="panel-agregar" class="hidden bg-slate-900 border border-blue-500/30 rounded-xl p-5 space-y-4">
+        <div class="flex justify-between items-center">
+          <h3 class="text-sm font-semibold text-white">Agregar nuevo activo a seguimiento</h3>
+          <button onclick="togglePanelAgregar()" class="text-slate-400 hover:text-white text-sm">✕</button>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Nombre</label>
+            <input type="text" id="nuevo-nombre" placeholder="Ej. Pampa Energía" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Ticker (ADR en EE. UU. para precio)</label>
+            <input type="text" id="nuevo-ticker" placeholder="Ej. PAM" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white uppercase focus:outline-none focus:border-blue-500" />
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Tipo</label>
+            <select id="nuevo-tipo" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+              <option value="empresa">Empresa</option>
+              <option value="estado">Estado</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] text-slate-400 mb-1">Perfil macro</label>
+            <select id="nuevo-perfil" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
+              <option value="energia">Energía</option>
+              <option value="exportadora">Exportadora</option>
+              <option value="consumo">Consumo interno</option>
+              <option value="financiera">Financiera / Bancos</option>
+              <option value="tecnologia">Tecnología / Crecimiento</option>
+              <option value="bono_usd">Deuda Soberana en USD</option>
+              <option value="bono_pesos_tf">Deuda en Pesos (Tasa Fija)</option>
+              <option value="bono_pesos_cer">Deuda en Pesos (Ajustada CER)</option>
+            </select>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="procesarNuevaEmpresa()" id="btn-guardar-empresa" class="text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg transition">
+            Guardar activo
+          </button>
+          <span id="msg-agregar" class="text-xs text-slate-300"></span>
+        </div>
+        <!-- Respaldo manual si no hay token -->
+        <div id="bloque-json-manual" class="hidden bg-slate-950 border border-slate-800 rounded-lg p-3 space-y-2">
+          <p class="text-[11px] text-slate-400">Como no tenés conectado el token de GitHub, copiá este bloque y pegalo al final de <code>empresas.json</code> (antes del <code>]</code>):</p>
+          <pre id="preview-json-manual" class="text-xs text-emerald-300 overflow-x-auto"></pre>
+          <div class="flex gap-2">
+            <button onclick="copiarJsonManual()" class="text-xs bg-slate-800 hover:bg-slate-700 text-white px-3 py-1 rounded">Copiar</button>
+            <a id="link-editar-gh" href="#" target="_blank" class="text-xs bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 px-3 py-1 rounded">Abrir empresas.json en GitHub &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <div id="lista-activos" class="space-y-2.5"></div>
+      <p class="text-[11px] text-slate-500">Nota: Los precios de acciones se actualizan en las 4 corridas diarias (Yahoo Finance). El valor intrínseco es una referencia estimada a partir de precios objetivo publicados en noticias recientes; si no hay dato confiable, se muestra un guion.</p>
     </section>
 
     <!-- VISTA 4: FILTRO DE DECISIÓN -->
@@ -184,6 +276,8 @@
   </main>
 
   <script>
+    const GH_REPO = 'gonzalotdj/radar-macro';
+    const GH_TOKEN_KEY = 'gh_token_radar_macro';
     let DATA = null;
     let ALERTAS_EVALUADAS = [];
     let CHART_TERMOMETRO = null;
@@ -225,7 +319,9 @@
 
     function formatearFechaHora(iso, fallback = 'Sin registro') {
       if (!iso) return fallback;
-      return new Date(iso).toLocaleString('es-AR', {
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return fallback;
+      return d.toLocaleString('es-AR', {
         timeZone: 'America/Argentina/Buenos_Aires',
         dateStyle: 'short',
         timeStyle: 'short'
@@ -250,12 +346,8 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function renderizarInicio() {
-      const fechaTexto = formatearFechaHora(DATA.ultima_actualizacion_iso, DATA.ultima_actualizacion || 'Reciente');
-      document.getElementById('inicio-fecha').textContent = fechaTexto;
-
-      // Dólares con cálculo de brecha respecto al Oficial (venta)
-      const d = DATA.dolares || {};
+    function renderizarDolares(dolares) {
+      const d = dolares || {};
       const oficialVenta = Number(d.oficial?.venta);
       const itemsDolar = [
         { titulo: 'Dólar Oficial', dato: d.oficial, esBase: true },
@@ -291,8 +383,42 @@
           </div>
         `;
       }).join('');
+    }
 
-      // Resumen compacto de alertas activas
+    async function actualizarDolaresEnVivo() {
+      const btn = document.getElementById('btn-refresh-dolar');
+      if (btn) btn.textContent = 'Actualizando...';
+      try {
+        const res = await fetch(`https://dolarapi.com/v1/dolares?t=${Date.now()}`);
+        if (!res.ok) throw new Error('Error DolarAPI');
+        const lista = await res.json();
+        const buscar = casa => {
+          const item = lista.find(d => d.casa === casa);
+          return item ? { compra: item.compra, venta: item.venta } : null;
+        };
+        const nuevos = {
+          oficial: buscar('oficial'),
+          blue: buscar('blue'),
+          mep: buscar('bolsa'),
+          cripto: buscar('cripto')
+        };
+        if (DATA) DATA.dolares = nuevos;
+        renderizarDolares(nuevos);
+        document.getElementById('badge-dolar-vivo').classList.remove('hidden');
+        document.getElementById('hora-dolar-vivo').textContent = `Actualizado ${formatearFechaHora(new Date().toISOString())}`;
+      } catch {
+        document.getElementById('hora-dolar-vivo').textContent = 'Mostrando último corte guardado';
+      } finally {
+        if (btn) btn.textContent = '↻ Actualizar';
+      }
+    }
+
+    function renderizarInicio() {
+      const fechaTexto = formatearFechaHora(DATA.ultima_actualizacion_iso, DATA.ultima_actualizacion || 'Reciente');
+      document.getElementById('inicio-fecha').textContent = fechaTexto;
+      renderizarDolares(DATA.dolares);
+
+      // Alertas activas
       const riesgoActivas = ALERTAS_EVALUADAS.filter(a => a.nivel === 'activa' && a.tipo === 'riesgo');
       const positivasActivas = ALERTAS_EVALUADAS.filter(a => a.nivel === 'activa' && a.tipo === 'positiva');
       const bloqueEl = document.getElementById('bloque-alertas-inicio');
@@ -310,16 +436,8 @@
       }
 
       const chips = [
-        ...riesgoActivas.map(a => `
-          <span class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 font-medium">
-            <span class="w-2 h-2 rounded-full bg-rose-400"></span> ${a.titulo}
-          </span>
-        `),
-        ...positivasActivas.map(a => `
-          <span class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-medium">
-            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> ${a.titulo}
-          </span>
-        `)
+        ...riesgoActivas.map(a => `<span class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-300 font-medium"><span class="w-2 h-2 rounded-full bg-rose-400"></span> ${a.titulo}</span>`),
+        ...positivasActivas.map(a => `<span class="inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-medium"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> ${a.titulo}</span>`)
       ];
       listaEl.innerHTML = chips.length > 0
         ? chips.join('')
@@ -337,17 +455,12 @@
       const etiqEl = document.getElementById('termometro-etiqueta');
       etiqEl.textContent = analisis.etiqueta || 'Sin calificación';
       etiqEl.className = 'text-xs px-2.5 py-0.5 rounded-full border font-medium ';
-      if (!valido) {
-        etiqEl.className += 'bg-slate-800 text-slate-400 border-slate-700';
-      } else if (puntaje < 35) {
-        etiqEl.className += 'bg-rose-500/15 text-rose-400 border-rose-500/30';
-      } else if (puntaje < 55) {
-        etiqEl.className += 'bg-amber-500/15 text-amber-400 border-amber-500/30';
-      } else {
-        etiqEl.className += 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
-      }
+      if (!valido) etiqEl.className += 'bg-slate-800 text-slate-400 border-slate-700';
+      else if (puntaje < 35) etiqEl.className += 'bg-rose-500/15 text-rose-400 border-rose-500/30';
+      else if (puntaje < 55) etiqEl.className += 'bg-amber-500/15 text-amber-400 border-amber-500/30';
+      else etiqEl.className += 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
 
-      // Gráfico de evolución
+      // Gráfico
       const historial = Array.isArray(DATA.historial_termometro) ? DATA.historial_termometro : [];
       document.getElementById('grafico-nota').textContent = historial.length <= 1
         ? 'El gráfico irá trazando la curva a medida que se acumulen días.'
@@ -359,7 +472,7 @@
         type: 'line',
         data: {
           labels: historial.map(h => {
-            const [y, m, day] = h.fecha.split('-');
+            const [, m, day] = h.fecha.split('-');
             return `${day}/${m}`;
           }),
           datasets: [{
@@ -384,24 +497,12 @@
               backgroundColor: '#0f172a',
               borderColor: '#334155',
               borderWidth: 1,
-              titleColor: '#f8fafc',
-              bodyColor: '#93c5fd',
-              callbacks: {
-                label: ctx => ` Calificación: ${ctx.parsed.y} / 100`
-              }
+              callbacks: { label: c => ` Calificación: ${c.parsed.y} / 100` }
             }
           },
           scales: {
-            y: {
-              min: 0,
-              max: 100,
-              grid: { color: 'rgba(148, 163, 184, 0.1)' },
-              ticks: { color: '#94a3b8', stepSize: 25 }
-            },
-            x: {
-              grid: { display: false },
-              ticks: { color: '#94a3b8' }
-            }
+            y: { min: 0, max: 100, grid: { color: 'rgba(148, 163, 184, 0.1)' }, ticks: { color: '#94a3b8', stepSize: 25 } },
+            x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
           }
         }
       });
@@ -422,10 +523,7 @@
         if (cumplidas >= 3) nivel = 'activa';
         else if (cumplidas === 2) nivel = 'vigilancia';
         return { ...alerta, cumplidas, total: alerta.condiciones.length, nivel, detalleCond };
-      }).sort((a, b) => {
-        const orden = { activa: 0, vigilancia: 1, inactiva: 2 };
-        return orden[a.nivel] - orden[b.nivel];
-      });
+      }).sort((a, b) => ({ activa: 0, vigilancia: 1, inactiva: 2 }[a.nivel] - { activa: 0, vigilancia: 1, inactiva: 2 }[b.nivel]));
     }
 
     function renderizarResumen() {
@@ -488,83 +586,148 @@
         return `
           <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
             <div class="flex items-start justify-between gap-2 mb-1">
-              <span class="text-[11px] text-slate-400 uppercase tracking-wide">${v.bloque}</span>
+              <span class="text-[11px] text-slate-400 uppercase tracking-wide">${v.bloque || ''}</span>
               <span class="text-[11px] px-2 py-0.5 rounded-full border ${est.badge} font-medium">${est.texto}</span>
             </div>
-            <h3 class="text-sm font-semibold text-white">${v.nombre}</h3>
-            <p class="text-base font-bold text-blue-300 my-1.5">${v.valor}</p>
-            <p class="text-xs text-slate-400 leading-relaxed mb-2">${v.detalle}</p>
-            <p class="text-[11px] text-slate-500">Fuente: ${v.fuente}</p>
+            <h3 class="text-sm font-semibold text-white">${v.nombre || v.id}</h3>
+            <p class="text-base font-bold text-blue-300 my-1.5">${v.valor || '-'}</p>
+            <p class="text-xs text-slate-400 leading-relaxed mb-2">${v.detalle || ''}</p>
+            <p class="text-[11px] text-slate-500">Fuente: ${v.fuente || '-'}</p>
           </div>
         `;
       };
-      document.getElementById('grid-ar').innerHTML = DATA.variables.filter(v => v.region === 'AR').map(crearCard).join('');
-      document.getElementById('grid-global').innerHTML = DATA.variables.filter(v => v.region === 'GLOBAL').map(crearCard).join('');
+      document.getElementById('grid-ar').innerHTML = (DATA.variables || []).filter(v => v.region === 'AR').map(crearCard).join('');
+      document.getElementById('grid-global').innerHTML = (DATA.variables || []).filter(v => v.region === 'GLOBAL').map(crearCard).join('');
     }
 
     function renderizarRadar() {
-      document.getElementById('lista-activos').innerHTML = (DATA.activos || []).map(a => `
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
-            <div>
-              <h3 class="text-lg font-bold text-white">${a.nombre} <span class="text-sm font-normal text-slate-400">(${a.ticker})</span></h3>
-              <span class="text-xs text-slate-400 uppercase">${a.tipo} · ${NOMBRES_PERFIL[a.perfil] || a.perfil}</span>
-            </div>
-            <span class="text-xs px-2.5 py-1 rounded-full border ${(ESTILOS_ESTADO[a.situacion_propia?.estado] || ESTILOS_ESTADO.amarillo).badge}">
-              Situación propia: ${(ESTILOS_ESTADO[a.situacion_propia?.estado] || ESTILOS_ESTADO.amarillo).texto}
-            </span>
-          </div>
+      document.getElementById('lista-activos').innerHTML = (DATA.activos || []).map(a => {
+        const est = ESTILOS_ESTADO[a.situacion_propia?.estado] || ESTILOS_ESTADO.amarillo;
+        const mp = a.momento_precio || {};
+        const precio = mp.precio_actual != null ? Number(mp.precio_actual) : null;
+        const intrinseco = mp.valor_intrinseco != null ? Number(mp.valor_intrinseco) : null;
+        const moneda = mp.moneda || 'USD';
 
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div class="space-y-3">
-              <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Noticias Recientes</h4>
-              ${(a.noticias || []).map(n => `
-                <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-3">
-                  <div class="flex justify-between text-[11px] text-slate-400 mb-1">
-                    <span>${n.tipo} · ${n.fecha}</span>
-                    <span class="font-medium ${n.impacto === 'Positivo' ? 'text-emerald-400' : n.impacto === 'Negativo' ? 'text-rose-400' : 'text-slate-300'}">${n.impacto}</span>
+        let bloquePrecio = '<span class="text-xs text-slate-500">Sin cotización</span>';
+        if (precio != null && !Number.isNaN(precio)) {
+          let badgeVal = '';
+          let textoIntrinseco = '<span class="text-[11px] text-slate-500">Val. intrínseco: -</span>';
+          if (intrinseco != null && !Number.isNaN(intrinseco) && intrinseco > 0) {
+            const diffPct = ((intrinseco - precio) / precio) * 100;
+            const signo = diffPct > 0 ? '+' : '';
+            const pctStr = `${signo}${diffPct.toFixed(1)}%`;
+            if (diffPct >= 10) {
+              badgeVal = `<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-medium">Barata (${pctStr})</span>`;
+            } else if (diffPct <= -10) {
+              badgeVal = `<span class="text-[10px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-400 border border-rose-500/30 font-medium">Cara (${pctStr})</span>`;
+            } else {
+              badgeVal = `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium">En precio (${pctStr})</span>`;
+            }
+            textoIntrinseco = `<span class="text-[11px] text-slate-400" title="${mp.valor_intrinseco_nota || 'Estimado'}">Est.: <strong class="text-slate-200">${moneda} ${intrinseco.toFixed(2)}</strong></span>`;
+          }
+          bloquePrecio = `
+            <div class="flex flex-wrap items-center gap-2 sm:justify-end">
+              <span class="text-sm font-bold text-white font-mono">${moneda} ${precio.toFixed(2)}</span>
+              ${textoIntrinseco}
+              ${badgeVal}
+            </div>
+          `;
+        }
+
+        const noticiasHtml = (a.noticias || []).map(n => {
+          const titular = n.titular || n.titulo || n.title || 'Sin titular';
+          const resumen = n.resumen || n.descripcion || n.description || '';
+          const tipo = n.tipo || 'General';
+          const fecha = n.fecha || '';
+          const impacto = n.impacto || 'Neutral';
+          const colorImp = impacto === 'Positivo' ? 'text-emerald-400' : impacto === 'Negativo' ? 'text-rose-400' : 'text-slate-300';
+          return `
+            <div class="bg-slate-950/70 border border-slate-800 rounded-lg p-3">
+              <div class="flex justify-between text-[11px] text-slate-400 mb-1">
+                <span>${tipo}${fecha ? ' · ' + fecha : ''}</span>
+                <span class="font-medium ${colorImp}">${impacto}</span>
+              </div>
+              <p class="text-sm font-semibold text-slate-100 mb-1">${titular}</p>
+              ${resumen ? `<p class="text-xs text-slate-400 leading-relaxed">${resumen}</p>` : ''}
+            </div>
+          `;
+        }).join('') || '<p class="text-xs text-slate-500">Sin noticias recientes.</p>';
+
+        const agendaHtml = (a.agenda_proxima || []).map(e => {
+          const titulo = e.titulo || e.title || e.nombre || 'Evento programado';
+          const fecha = e.fecha || 'Por definir';
+          const importancia = e.importancia || 'Media';
+          const motivo = e.motivo || e.descripcion || '';
+          return `
+            <div class="bg-slate-950/70 border-l-2 ${importancia === 'Alta' ? 'border-amber-500' : 'border-blue-500'} border-y border-r border-slate-800 rounded-r-lg p-3">
+              <div class="flex justify-between items-center gap-2 text-xs mb-0.5">
+                <span class="font-semibold text-white">${titulo}</span>
+                <span class="text-blue-300 font-mono shrink-0">${fecha}</span>
+              </div>
+              <p class="text-[11px] mb-1 ${importancia === 'Alta' ? 'text-amber-400 font-medium' : 'text-slate-400'}">Importancia: ${importancia}</p>
+              ${motivo ? `<p class="text-xs text-slate-400">${motivo}</p>` : ''}
+            </div>
+          `;
+        }).join('') || '<p class="text-xs text-slate-500">Sin eventos próximos registrados.</p>';
+
+        const historialHtml = (a.agenda_historial || []).map(h => {
+          const titulo = h.titulo || h.title || 'Evento pasado';
+          const fecha = h.fecha || '';
+          const resumen = h.resumen || h.descripcion || '';
+          return `
+            <details class="bg-slate-950/50 border border-slate-800 rounded-lg p-3">
+              <summary class="text-xs font-medium text-slate-200 cursor-pointer flex justify-between gap-2 list-none">
+                <span>${titulo}</span>
+                <span class="text-slate-500 font-mono shrink-0">${fecha}</span>
+              </summary>
+              <p class="text-xs text-slate-400 leading-relaxed mt-2 pt-2 border-t border-slate-800 whitespace-pre-line">${resumen}</p>
+            </details>
+          `;
+        }).join('') || '<p class="text-xs text-slate-500">Sin historial registrado aún.</p>';
+
+        return `
+          <details class="group bg-slate-900 border border-slate-800 hover:border-slate-700 rounded-xl transition">
+            <summary class="list-none cursor-pointer px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="text-slate-500 text-xs transition-transform duration-200 group-open:rotate-90 shrink-0">▶</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <h3 class="text-sm sm:text-base font-bold text-white truncate">${a.nombre}</h3>
+                    <span class="text-xs font-mono text-slate-400 bg-slate-950 px-1.5 py-0.5 rounded border border-slate-800">${a.ticker}</span>
+                    <span class="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full border ${est.badge} font-medium">
+                      <span class="w-1.5 h-1.5 rounded-full ${est.dot}"></span> ${est.texto}
+                    </span>
                   </div>
-                  <p class="text-sm font-semibold text-slate-100 mb-1">${n.titular}</p>
-                  <p class="text-xs text-slate-400 leading-relaxed">${n.resumen}</p>
-                </div>
-              `).join('') || '<p class="text-xs text-slate-500">Sin noticias recientes.</p>'}
-            </div>
-
-            <div class="space-y-4">
-              <div>
-                <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Próximos Eventos</h4>
-                <div class="space-y-2">
-                  ${(a.agenda_proxima || []).map(e => `
-                    <div class="bg-slate-950/70 border-l-2 ${e.importancia === 'Alta' ? 'border-amber-500' : 'border-blue-500'} border-y border-r border-slate-800 rounded-r-lg p-3">
-                      <div class="flex justify-between items-center gap-2 text-xs mb-0.5">
-                        <span class="font-semibold text-white">${e.titulo}</span>
-                        <span class="text-blue-300 font-mono shrink-0">${e.fecha}</span>
-                      </div>
-                      <p class="text-[11px] mb-1 ${e.importancia === 'Alta' ? 'text-amber-400 font-medium' : 'text-slate-400'}">Importancia: ${e.importancia || 'Media'}</p>
-                      <p class="text-xs text-slate-400">${e.motivo}</p>
-                    </div>
-                  `).join('') || '<p class="text-xs text-slate-500">Sin eventos próximos registrados.</p>'}
+                  <p class="text-[11px] text-slate-500 uppercase mt-0.5">${a.tipo} · ${NOMBRES_PERFIL[a.perfil] || a.perfil}</p>
                 </div>
               </div>
+              <div class="pl-6 md:pl-0 shrink-0">
+                ${bloquePrecio}
+              </div>
+            </summary>
 
-              <div>
-                <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Historial y Resúmenes</h4>
-                <div class="space-y-2">
-                  ${(a.agenda_historial || []).map(h => `
-                    <details class="bg-slate-950/50 border border-slate-800 rounded-lg p-3 group">
-                      <summary class="text-xs font-medium text-slate-200 cursor-pointer flex justify-between gap-2">
-                        <span>${h.titulo}</span>
-                        <span class="text-slate-500 font-mono shrink-0">${h.fecha}</span>
-                      </summary>
-                      <p class="text-xs text-slate-400 leading-relaxed mt-2 pt-2 border-t border-slate-800 whitespace-pre-line">${h.resumen}</p>
-                    </details>
-                  `).join('') || '<p class="text-xs text-slate-500">Sin historial registrado aún.</p>'}
+            <div class="px-5 pb-5 pt-4 border-t border-slate-800 space-y-4">
+              ${a.situacion_propia?.motivo ? `<p class="text-xs text-slate-300 bg-slate-950/60 border border-slate-800 rounded-lg px-3 py-2"><strong class="text-slate-100">Situación propia:</strong> ${a.situacion_propia.motivo}</p>` : ''}
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div class="space-y-3">
+                  <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Noticias Recientes</h4>
+                  ${noticiasHtml}
+                </div>
+                <div class="space-y-4">
+                  <div>
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Próximos Eventos</h4>
+                    <div class="space-y-2">${agendaHtml}</div>
+                  </div>
+                  <div>
+                    <h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2">Historial y Resúmenes</h4>
+                    <div class="space-y-2">${historialHtml}</div>
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      `).join('');
+          </details>
+        `;
+      }).join('');
     }
 
     function renderizarFiltro() {
@@ -616,10 +779,10 @@
       let agendaMotivo = 'No hay eventos de alta importancia en los próximos 14 días.';
       if (inminentes.length > 0) {
         agendaEstado = 'rojo';
-        agendaMotivo = `Evento de alta importancia en menos de 72 horas: ${inminentes.map(e => `${e.titulo} (${e.fecha})`).join(', ')}. Alta probabilidad de volatilidad.`;
+        agendaMotivo = `Evento de alta importancia en menos de 72 horas: ${inminentes.map(e => `${e.titulo || e.title} (${e.fecha})`).join(', ')}. Alta probabilidad de volatilidad.`;
       } else if (proximos.length > 0) {
         agendaEstado = 'amarillo';
-        agendaMotivo = `Evento de alta importancia en los próximos 14 días: ${proximos.map(e => `${e.titulo} (${e.fecha})`).join(', ')}.`;
+        agendaMotivo = `Evento de alta importancia en los próximos 14 días: ${proximos.map(e => `${e.titulo || e.title} (${e.fecha})`).join(', ')}.`;
       }
 
       const mp = a.momento_precio;
@@ -655,7 +818,6 @@
               <div class="h-2 rounded-full bg-slate-600/60" style="width: ${pct}%"></div>
               <div class="w-3 h-3 rounded-full ${colorPunto} border-2 border-slate-950 absolute top-1/2 -translate-y-1/2 -translate-x-1/2" style="left: ${pct}%"></div>
             </div>
-            ${mp.referencia ? `<p class="text-[10px] text-slate-500 mt-1 text-right">${mp.referencia}</p>` : ''}
           </div>
         `;
       }
@@ -715,7 +877,100 @@
       `;
     }
 
+    // --- Gestión de Empresas desde la web ---
+    function actualizarEstadoBtnGH() {
+      const tieneToken = Boolean(localStorage.getItem(GH_TOKEN_KEY));
+      const btn = document.getElementById('btn-config-gh');
+      if (btn) btn.textContent = tieneToken ? '✓ GitHub conectado' : '⚙ Conectar GitHub';
+    }
+
+    function togglePanelToken() {
+      document.getElementById('panel-token').classList.toggle('hidden');
+      document.getElementById('msg-token').textContent = '';
+    }
+
+    function togglePanelAgregar() {
+      document.getElementById('panel-agregar').classList.toggle('hidden');
+      document.getElementById('msg-agregar').textContent = '';
+      document.getElementById('bloque-json-manual').classList.add('hidden');
+    }
+
+    function guardarTokenGH() {
+      const val = document.getElementById('input-gh-token').value.trim();
+      if (!val) return;
+      localStorage.setItem(GH_TOKEN_KEY, val);
+      document.getElementById('input-gh-token').value = '';
+      document.getElementById('msg-token').textContent = 'Token guardado en este navegador.';
+      actualizarEstadoBtnGH();
+    }
+
+    function borrarTokenGH() {
+      localStorage.removeItem(GH_TOKEN_KEY);
+      document.getElementById('msg-token').textContent = 'Token eliminado.';
+      actualizarEstadoBtnGH();
+    }
+
+    function copiarJsonManual() {
+      const txt = document.getElementById('preview-json-manual').textContent;
+      navigator.clipboard.writeText(txt);
+      document.getElementById('msg-agregar').textContent = 'Copiado al portapapeles.';
+    }
+
+    async function procesarNuevaEmpresa() {
+      const nombre = document.getElementById('nuevo-nombre').value.trim();
+      const ticker = document.getElementById('nuevo-ticker').value.trim().toUpperCase();
+      const tipo = document.getElementById('nuevo-tipo').value;
+      const perfil = document.getElementById('nuevo-perfil').value;
+      const msg = document.getElementById('msg-agregar');
+
+      if (!nombre || !ticker) {
+        msg.textContent = 'Completá al menos el nombre y el ticker.';
+        return;
+      }
+
+      const nuevo = { nombre, ticker, tipo, perfil };
+      const token = localStorage.getItem(GH_TOKEN_KEY);
+
+      if (!token) {
+        document.getElementById('preview-json-manual').textContent = ',\n' + JSON.stringify(nuevo, null, 2);
+        document.getElementById('link-editar-gh').href = `https://github.com/${GH_REPO}/edit/main/empresas.json`;
+        document.getElementById('bloque-json-manual').classList.remove('hidden');
+        msg.textContent = 'Snippet generado.';
+        return;
+      }
+
+      msg.textContent = 'Guardando en GitHub...';
+      try {
+        const apiUrl = `https://api.github.com/repos/${GH_REPO}/contents/empresas.json`;
+        const getRes = await fetch(apiUrl, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' } });
+        if (!getRes.ok) throw new Error('No se pudo leer empresas.json. Verificá tu token.');
+        const fileData = await getRes.json();
+        const contenidoActual = decodeURIComponent(escape(atob(fileData.content.replace(/\n/g, ''))));
+        const lista = JSON.parse(contenidoActual);
+        lista.push(nuevo);
+        const nuevoBase64 = btoa(unescape(encodeURIComponent(JSON.stringify(lista, null, 2))));
+
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            message: `Agregar ${nombre} (${ticker}) desde el tablero`,
+            content: nuevoBase64,
+            sha: fileData.sha
+          })
+        });
+        if (!putRes.ok) throw new Error('Error al guardar en GitHub.');
+
+        document.getElementById('nuevo-nombre').value = '';
+        document.getElementById('nuevo-ticker').value = '';
+        msg.innerHTML = '✓ Guardado en <code>empresas.json</code>. Aparecerá en la próxima corrida automática (o corré <strong>Run workflow</strong> en Actions).';
+      } catch (err) {
+        msg.textContent = err.message;
+      }
+    }
+
     async function iniciar() {
+      actualizarEstadoBtnGH();
       try {
         const res = await fetch(`./datos.json?t=${Date.now()}`);
         if (!res.ok) throw new Error('No encontrado');
@@ -734,6 +989,9 @@
         select.innerHTML = (DATA.activos || []).map((a, i) => `<option value="${i}">${a.nombre} (${a.ticker})</option>`).join('');
         renderizarFiltro();
         cambiarTab('inicio');
+
+        // Buscar dólares en vivo sin frenar la carga inicial
+        actualizarDolaresEnVivo();
       } catch {
         document.getElementById('fecha-actualizacion').textContent = 'Pendiente';
         document.getElementById('estado-carga').classList.remove('hidden');
