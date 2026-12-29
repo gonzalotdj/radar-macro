@@ -148,7 +148,7 @@
       </div>
     </section>
 
-<!-- VISTA 2: VARIABLES MACRO -->
+    <!-- VISTA 2: VARIABLES MACRO -->
     <section id="vista-variables" class="space-y-6 hidden">
       <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         <div>
@@ -234,7 +234,7 @@
           <h3 class="text-sm font-semibold text-white">Agregar nuevo activo a seguimiento</h3>
           <button onclick="togglePanelAgregar()" class="text-slate-400 hover:text-white text-sm">✕</button>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div>
             <label class="block text-[11px] text-slate-400 mb-1">Nombre</label>
             <input type="text" id="nuevo-nombre" placeholder="Ej. Pampa Energía o Bitcoin" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500" />
@@ -264,7 +264,8 @@
               <option value="bono_pesos_tf">Deuda en Pesos (Tasa Fija)</option>
               <option value="bono_pesos_cer">Deuda en Pesos (Ajustada CER)</option>
             </select>
-            <div>
+          </div>
+          <div>
             <label class="block text-[11px] text-slate-400 mb-1">Categoría</label>
             <select id="nuevo-categoria" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500">
               <option value="accion_ar">Acciones Argentinas</option>
@@ -274,7 +275,6 @@
               <option value="cripto">Criptomonedas</option>
               <option value="etf_otro">ETFs / Otros</option>
             </select>
-          </div>
           </div>
         </div>
         <div class="flex flex-wrap items-center gap-3">
@@ -290,6 +290,7 @@
           </div>
         </div>
       </div>
+
       <div id="filtros-activos" class="flex flex-wrap gap-2">
         <button onclick="setFiltroActivo('todas')" data-cat="todas" class="btn-cat-activo text-xs px-3 py-1.5 rounded-full border bg-blue-600/20 text-blue-300 border-blue-500/40 font-medium">Todos</button>
         <button onclick="setFiltroActivo('accion_ar')" data-cat="accion_ar" class="btn-cat-activo text-xs px-3 py-1.5 rounded-full border bg-slate-900 text-slate-400 border-slate-800 hover:text-white">Acciones AR</button>
@@ -299,6 +300,7 @@
         <button onclick="setFiltroActivo('cripto')" data-cat="cripto" class="btn-cat-activo text-xs px-3 py-1.5 rounded-full border bg-slate-900 text-slate-400 border-slate-800 hover:text-white">Criptomonedas</button>
         <button onclick="setFiltroActivo('etf_otro')" data-cat="etf_otro" class="btn-cat-activo text-xs px-3 py-1.5 rounded-full border bg-slate-900 text-slate-400 border-slate-800 hover:text-white">ETFs / Otros</button>
       </div>
+
       <div id="lista-activos" class="space-y-2.5"></div>
       <p class="text-[11px] text-slate-500">Referencias: <strong>P/VL</strong> (Precio / Valor Libros): &le;1x barata, 1.1–2.5x moderada, &gt;2.5x exigida. <strong>Deuda/PN</strong> (Pasivo / Patrimonio Neto): &le;1.0 bajo, 1.01–2.0 moderado, &gt;2.0 alto. En bancos y tecnológicas estos ratios suelen ser naturalmente más elevados.</p>
     </section>
@@ -320,13 +322,12 @@
   <script>
     const GH_REPO = 'gonzalotdj/radar-macro';
     const GH_TOKEN_KEY = 'gh_token_radar_macro';
-    // PEGÁ ACÁ TU ENLACE CSV PUBLICADO DE GOOGLE SHEETS:
     const GOOGLE_SHEETS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSzDWwOKxxaRjC_U1y0LUhq_ijBBgXLl_LSpRJ4QClz6oUDq8ciWgSiGFADBZXyVJvPJoLApyASb1q_/pub?gid=0&single=true&output=csv';
 
     let DATA = null;
     let ALERTAS_EVALUADAS = [];
     let CHART_TERMOMETRO = null;
-    let PRECIOS_LIVE = {}; // { 'YPF': { precio, moneda, fuente }, 'BTC': ... }
+    let PRECIOS_LIVE = {};
     let FILTRO_CAT_ACTIVO = 'todas';
     const TICKERS_AR = new Set(['YPF','GGAL','PAM','BMA','BBAR','SUPV','CEPU','EDN','TGS','CRESY','LOMA','IRS','TEO','VIST','BIOX','CAAP','DESP']);
 
@@ -402,7 +403,6 @@
       if (!str) return null;
       let limpio = str.replace(/"/g, '').trim();
       if (!limpio) return null;
-      // Si usa coma decimal y punto de miles (ej. 1.234,56)
       if (limpio.includes(',') && (!limpio.includes('.') || limpio.lastIndexOf(',') > limpio.lastIndexOf('.'))) {
         limpio = limpio.replace(/\./g, '').replace(',', '.');
       } else {
@@ -691,6 +691,7 @@
           </div>
         `;
       };
+
       const fEstado = document.getElementById('filtro-var-estado')?.value || 'todos';
       const fRegion = document.getElementById('filtro-var-region')?.value || 'todas';
       const fBloque = document.getElementById('filtro-var-bloque')?.value || 'todos';
@@ -743,7 +744,6 @@
 
         let badgesFundamentales = '';
         if (a.tipo === 'empresa') {
-          // 1. Valor Libros (P/VL)
           if (precio != null && vl != null && vl > 0) {
             const pvl = precio / vl;
             let color = 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30', dot = 'bg-emerald-400', label = 'Barata';
@@ -754,7 +754,6 @@
             badgesFundamentales += `<span class="text-[10px] px-2 py-0.5 rounded-full bg-slate-800/80 text-slate-500 border border-slate-800">VL: -</span>`;
           }
 
-          // 2. Ratio de Endeudamiento (Deuda/PN)
           if (de != null && !Number.isNaN(de)) {
             let color = 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30', dot = 'bg-emerald-400', label = 'Bajo';
             if (de > 2.0) { color = 'bg-rose-500/15 text-rose-400 border-rose-500/30'; dot = 'bg-rose-400'; label = 'Alto'; }
@@ -817,7 +816,7 @@
 
             <div class="px-5 pb-5 pt-4 border-t border-slate-800 space-y-4">
               ${a.situacion_propia?.motivo ? `<p class="text-xs text-slate-300 bg-slate-950/60 border border-slate-800 rounded-lg px-3 py-2"><strong class="text-slate-100">Situación propia:</strong> ${a.situacion_propia.motivo}</p>` : ''}
-             ${a.tipo === 'empresa' && fund.interpretacion ? `<p class="text-xs text-slate-300 bg-blue-950/20 border border-blue-500/20 rounded-lg px-3 py-2 leading-relaxed"><strong class="text-blue-300">Lectura de indicadores:</strong> ${fund.interpretacion}</p>` : ''}
+              ${a.tipo === 'empresa' && fund.interpretacion ? `<p class="text-xs text-slate-300 bg-blue-950/20 border border-blue-500/20 rounded-lg px-3 py-2 leading-relaxed"><strong class="text-blue-300">Lectura de indicadores:</strong> ${fund.interpretacion}</p>` : ''}
               <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
                 <div class="space-y-3"><h4 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Noticias Recientes</h4>${noticiasHtml}</div>
                 <div class="space-y-4">
@@ -937,8 +936,8 @@
       const ticker = document.getElementById('nuevo-ticker').value.trim().toUpperCase();
       const tipo = document.getElementById('nuevo-tipo').value;
       const perfil = document.getElementById('nuevo-perfil').value;
-      const msg = document.getElementById('msg-agregar');
       const categoria = document.getElementById('nuevo-categoria').value;
+      const msg = document.getElementById('msg-agregar');
       if (!nombre || !ticker) { msg.textContent = 'Completá nombre y ticker.'; return; }
 
       const nuevo = { nombre, ticker, tipo, perfil, categoria };
