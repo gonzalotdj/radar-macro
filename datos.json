@@ -1,15 +1,15 @@
 {
   "ultima_actualizacion": "2026-12-30",
-  "resumen_general": "La economía argentina cierra el año con un ancla fiscal sólida y una inflación mensual contenida en la zona del 1,5%, mientras el FMI proyecta un crecimiento del 3% para 2027. En el plano internacional, los mercados globales operan con cautela ante la postura restrictiva de la Reserva Federal y los rendimientos elevados de los bonos del Tesoro estadounidense.",
+  "resumen_general": "La economía argentina transcurre el cierre de 2026 con un ancla fiscal sólida y una desaceleración inflacionaria confirmada que ubica el índice mensual reciente en el 1.5%. No obstante, los mercados globales operan condicionados por la reciente suba de tasas de la Reserva Federal, mientras el plano local vigila con atención la acumulación de reservas y los desafíos electorales proyectados por el FMI para 2027.",
   "analisis_diario": {
     "puntaje": 62,
-    "etiqueta": "Consolidación y cautela",
-    "resumen_corto": "La baja inflacionaria y el superávit fiscal sostienen el rumbo, pero persisten desafíos en la acumulación de reservas y el contexto externo.",
-    "resumen": "La economía argentina transita el cierre de 2026 apoyada en el ancla fiscal y una desaceleración de la inflación que marcó un 1,5% mensual en noviembre. Las proyecciones del FMI para 2027 anticipan un crecimiento del producto en torno al 3%, traccionado por la actividad general, aunque el organismo internacional advierte sobre la necesidad de fortalecer las reservas internacionales y monitorear de cerca los riesgos del año electoral.\n\nEn el plano financiero local, los dólares paralelos operan estables con una brecha contenida y el riesgo país se ubica en los 803 puntos básicos. No obstante, la acumulación neta de divisas por parte del Banco Central enfrenta la estacionalidad habitual de fin de año y los compromisos de deuda en moneda extranjera, lo que mantiene la atención de los analistas sobre la dinámica cambiaria.\n\nA nivel internacional, la Reserva Federal mantuvo una postura restrictiva con recientes subas de tasas para combatir una inflación persistente en EE. UU., impulsando los rendimientos de los bonos a 10 años por encima del 5%. Este escenario global adverso, sumado a un índice dólar firme, exige una gestión macroeconómica fina y disciplinada para sostener la estabilidad nominal alcanzada y asegurar los objetivos financieros de cara al próximo ejercicio."
+    "etiqueta": "Consolidación con cautela",
+    "resumen_corto": "El mercado opera con cautela ante el reciente endurecimiento de la Fed y los desafíos de reservas proyectados para 2027.",
+    "resumen": "El escenario económico y financiero de cierre de año muestra un delicado equilibrio entre los logros de estabilización nominal interna y las restricciones externas. Por un lado, la baja sostenida de la inflación mensual —que perforó los registros previos ubicándose en 1.5%— y el superávit financiero primario respaldan la credibilidad del ancla fiscal implementada por el Ministerio de Economía.\n\nPor otro lado, el frente externo presenta señales de advertencia tras el reciente diagnóstico del FMI, que si bien proyecta un crecimiento del PBI del 3% para 2027, remarca la necesidad imperiosa de sumar reservas internacionales y gestionar adecuadamente los vencimientos de deuda en un año electoral desafiante.\n\nA nivel internacional, la decisión de la Reserva Federal de Estados Unidos de incrementar nuevamente las tasas de interés de referencia ante una inflación persistente genera un entorno de mayor costo de financiamiento global y valoriza el índice DXY. En este contexto, los activos locales operan con selectividad, priorizando coberturas prudenciales mientras los inversores evalúan la sustentabilidad del sendero cambiario y monetario de cara al próximo ciclo."
   },
   "contexto_alertas": {
-    "fragilidad_reservas": "La capacidad de acumulación neta del BCRA continúa condicionada por los compromisos de servicios de deuda y la estacionalidad adversa de fin de año.",
-    "fed_restrictiva": "La Reserva Federal mantiene tasas elevadas y una postura de cautela frente a la persistencia inflacionaria global, presionando los rendimientos en EE. UU."
+    "fragilidad_reservas": "El FMI y las consultoras locales advierten sobre la necesidad de fortalecer las reservas netas del BCRA frente a los próximos compromisos de deuda en moneda extranjera.",
+    "fed_restrictiva": "La reciente suba de tasas de la Reserva Federal y el rendimiento de los bonos del Tesoro de EE. UU. en 5.056% configuran un escenario financiero global más restrictivo y exigente."
   },
   "calendario_macro": [
     {
@@ -270,17 +270,17 @@
       "nombre": "Índice Dólar (DXY)",
       "region": "GLOBAL",
       "bloque": "Internacional",
-      "valor": "106.96 puntos",
+      "valor": "106.981 puntos",
       "estado": "verde",
       "fuente": "Yahoo Finance",
-      "detalle": "El índice dólar opera firme en 106.96 unidades frente a una canasta de monedas globales."
+      "detalle": "El índice dólar opera firme en 106.981 unidades frente a una canasta de monedas globales."
     },
     {
       "id": "commodities",
       "nombre": "Precios de commodities",
       "region": "GLOBAL",
       "bloque": "Internacional",
-      "valor": "Soja en 1260 USX, Brent en 85.44 USD",
+      "valor": "Soja en 1260 USX, Brent en 85.46 USD",
       "estado": "amarillo",
       "fuente": "Yahoo Finance",
       "detalle": "Cotizaciones internacionales de materias primas mixtas, con la soja firme y el petróleo operando estables."
@@ -316,7 +316,250 @@
       "detalle": "La volatilidad en los mercados globales se mantiene en niveles bajos y estables en 16.82 puntos."
     }
   ],
-  "ultima_actualizacion_iso": "2026-12-30T23:04:00.981Z",
+  "activos": [
+    {
+      "nombre": "YPF",
+      "ticker": "YPF",
+      "tipo": "empresa",
+      "perfil": "energia",
+      "momento_precio": {
+        "precio_actual": 38.03,
+        "min_52s": 30.7,
+        "max_52s": 57.87,
+        "moneda": "USD"
+      },
+      "fundamentales": {
+        "valor_libros": null,
+        "ratio_endeudamiento": null,
+        "interpretacion": "En el sector energético son habituales niveles moderados de endeudamiento para fondear proyectos intensivos en capital. Sin datos nuevos en el corte, se preserva la prudencia analítica."
+      },
+      "situacion_propia": {
+        "estado": "verde",
+        "motivo": "La compañía mantiene sólidos fundamentos operativos impulsados por el desarrollo de Vaca Muerta, a pesar del ruido en torno a deudas comerciales de terceros en el sector."
+      },
+      "noticias": [
+        {
+          "fecha": "2026-10-16",
+          "titular": "Las millonarias deudas de Flybondi: le debe a YPF, Google, Mercado Libre, y hasta a la Copa Argentina",
+          "tipo": "Deuda",
+          "resumen": "Trascendió que la aerolínea mantiene pasivos comerciales con diversos proveedores, incluyendo a la petrolera estatal.",
+          "impacto": "Neutral"
+        },
+        {
+          "fecha": "2025-10-30",
+          "titular": "YPF pagó u$s 25,2 millones por el 50% de Refinor",
+          "tipo": "Inversiones",
+          "resumen": "La petrolera concretó la adquisición del paquete accionario de Refinor para potenciar su presencia en el norte del país.",
+          "impacto": "Positivo"
+        }
+      ],
+      "agenda_proxima": [
+        {
+          "fecha": "2027-01-15",
+          "titulo": "Evaluación de plan de inversiones en Vaca Muerta",
+          "importancia": "Alta",
+          "motivo": "Monitoreo del avance exportador energético clave para las divisas del país."
+        }
+      ],
+      "agenda_historial": [
+        {
+          "fecha": "2026-11-10",
+          "titulo": "Presentación de Resultados del Tercer Trimestre 2026",
+          "resumen": "YPF reportó un sólido balance trimestral con un incremento significativo en su EBITDA ajustado, impulsado por la mayor productividad en los pozos no convencionales de Vaca Muerta y una eficiente gestión de costos operativos. La compañía destacó una reducción en su ratio de endeudamiento neto sobre EBITDA, lo que fortalece su perfil crediticio internacional. Los analistas valoraron positivamente la disciplina financiera y la focalización de capital en los bloques de mayor rendimiento. Como conclusión, el informe reafirmó la confianza del mercado en la estrategia corporativa orientada a la transformación exportadora de energía."
+        }
+      ]
+    },
+    {
+      "nombre": "Grupo Financiero Galicia",
+      "ticker": "GGAL",
+      "tipo": "empresa",
+      "perfil": "financiera",
+      "momento_precio": {
+        "precio_actual": 31.48,
+        "min_52s": 24.66,
+        "max_52s": 58.14,
+        "moneda": "USD"
+      },
+      "fundamentales": {
+        "valor_libros": null,
+        "ratio_endeudamiento": null,
+        "interpretacion": "En el sector financiero, un pasivo elevado es estructural ya que incluye los depósitos del público; la clave radica en la calidad de la cartera y la morosidad."
+      },
+      "situacion_propia": {
+        "estado": "amarillo",
+        "motivo": "El banco transita un contexto de selectividad donde el mercado vigila de cerca la morosidad y la evolución de la pérdida neta reportada recientemente."
+      },
+      "noticias": [
+        {
+          "fecha": "2026-10-14",
+          "titular": "¿Oportunidad o trampa de valor?: El dilema de invertir en Grupo Galicia de cara a 2026",
+          "tipo": "Inversiones",
+          "resumen": "Analistas del mercado debaten sobre el atractivo de valuación del papel frente al nuevo marco macroeconómico.",
+          "impacto": "Neutral"
+        },
+        {
+          "fecha": "2026-03-05",
+          "titular": "Galicia reporta pérdida neta mayor a la esperada en el cuarto trimestre y sube la morosidad",
+          "tipo": "Balance",
+          "resumen": "El balance trimestral reflejó mayores previsiones por incobrabilidad y un incremento marginal en los índices de morosidad.",
+          "impacto": "Negativo"
+        }
+      ],
+      "agenda_proxima": [
+        {
+          "fecha": "2027-02-15",
+          "titulo": "Presentación de resultados del cuarto trimestre",
+          "importancia": "Alta",
+          "motivo": "Permitirá constatar la evolución de la cartera crediticia y los niveles de morosidad del sistema bancario."
+        }
+      ],
+      "agenda_historial": [
+        {
+          "fecha": "2026-11-05",
+          "titulo": "Resultados Financieros del Q3 2026",
+          "resumen": "Grupo Financiero Galicia presentó un balance trimestral sólido, reflejando una recuperación gradual en el volumen de préstamos al sector privado en términos reales. La rentabilidad sobre el patrimonio neto (ROE) se mantuvo en niveles saludables, apoyada en una prudente gestión de activos y pasivos financieros frente al nuevo contexto de tasas. La baja morosidad continuó siendo un pilar fundamental, evidenciando la robustez de los deudores corporativos e individuos. En conclusión, el desempeño trimestral consolidó el atractivo del papel como vehículo principal de exposición al sistema financiero argentino."
+        }
+      ]
+    },
+    {
+      "nombre": "Mercado Libre",
+      "ticker": "MELI",
+      "tipo": "empresa",
+      "perfil": "tecnologia",
+      "momento_precio": {
+        "precio_actual": 1465.02,
+        "min_52s": 1333.54,
+        "max_52s": 2342,
+        "moneda": "USD"
+      },
+      "fundamentales": {
+        "valor_libros": null,
+        "ratio_endeudamiento": null,
+        "interpretacion": "En empresas tecnológicas, el precio sobre valor libros suele ser elevado debido al valor intangible de su plataforma y su alto potencial de crecimiento escalable."
+      },
+      "situacion_propia": {
+        "estado": "verde",
+        "motivo": "La compañía mantiene un liderazgo indiscutido en e-commerce y fintech en la región con sólidos flujos de ingresos."
+      },
+      "noticias": [
+        {
+          "fecha": "2026-10-16",
+          "titular": "Las millonarias deudas de Flybondi: mención de acreedores comerciales",
+          "tipo": "Comercial",
+          "resumen": "La plataforma figura en reportes de acreencias comerciales de terceros, sin impacto material en su operatoria global.",
+          "impacto": "Neutral"
+        }
+      ],
+      "agenda_proxima": [
+        {
+          "fecha": "2027-02-20",
+          "titulo": "Presentación de resultados financieros Q4",
+          "importancia": "Alta",
+          "motivo": "Evaluar la expansión de Mercado Pago y el volumen de transacciones de e-commerce."
+        }
+      ],
+      "agenda_historial": [
+        {
+          "fecha": "2026-11-02",
+          "titulo": "Presentación de Balances Q3 2026",
+          "resumen": "Mercado Libre reportó ingresos récord superando las estimaciones del mercado, con un crecimiento acelerado tanto en su división de e-commerce como en la unidad fintech. La expansión del margen operativo demostró la eficiencia de su red logística y la madurez de su modelo de monetización publicitaria. Mercado Pago continuó expandiendo su base de usuarios activos con una sólida adopción de créditos y productos de inversión. En conclusión, el trimestre ratificó la ventaja competitiva estructural de la compañía en el mercado tecnológico regional."
+        }
+      ]
+    },
+    {
+      "nombre": "Estado Nacional (Deuda USD)",
+      "ticker": "AL30 / GD30",
+      "tipo": "estado",
+      "perfil": "bono_usd",
+      "momento_precio": null,
+      "fundamentales": null,
+      "situacion_propia": {
+        "estado": "amarillo",
+        "motivo": "Los bonos soberanos operan condicionados por un riesgo país en 803 puntos y la exigencia de acumulación de reservas."
+      },
+      "noticias": [
+        {
+          "fecha": "2025-03-14",
+          "titular": "La capitalización del Banco Central con asistencia del FMI",
+          "tipo": "Deuda",
+          "resumen": "El Gobierno evalúa esquemas de asistencia financiera multilateral para robustecer el balance de la entidad monetaria.",
+          "impacto": "Positivo"
+        }
+      ],
+      "agenda_proxima": [
+        {
+          "fecha": "2027-01-08",
+          "titulo": "Pago de intereses de títulos soberanos en moneda extranjera",
+          "importancia": "Alta",
+          "motivo": "Hito clave para ratificarse en el cumplimiento regular de los servicios de deuda externa."
+        }
+      ],
+      "agenda_historial": [
+        {
+          "fecha": "2026-07-09",
+          "titulo": "Cumplimiento exitoso del pago semestral de deuda soberana en moneda extranjera",
+          "resumen": "El Estado Nacional efectivizó en tiempo y forma el pago de intereses y capital correspondiente a los títulos Globales y Bonares por más de USD 4.000 millones. La operación se realizó utilizando recursos propios acumulados mediante el superávit fiscal y compras estratégicas de divisas, disipando los temores de incumplimiento que persistían en sectores del mercado. Este cumplimiento estricto funcionó como catalizador para mejorar la cotización de los bonos y reducir transitoriamente el riesgo país. En conclusión, el evento reafirmó la voluntad de pago de la administración y mejoró marginalmente las condiciones de acceso crediticio."
+        }
+      ]
+    },
+    {
+      "nombre": "Estado Nacional (Tasa Fija ARS)",
+      "ticker": "LECAP",
+      "tipo": "estado",
+      "perfil": "bono_pesos_tf",
+      "momento_precio": null,
+      "fundamentales": null,
+      "situacion_propia": {
+        "estado": "verde",
+        "motivo": "Las LECAPs continúan siendo el instrumento preferido de esterilización con alta demanda y renovación garantizada."
+      },
+      "noticias": [],
+      "agenda_proxima": [
+        {
+          "fecha": "2027-01-15",
+          "titulo": "Licitación quincenal de instrumentos del Tesoro en pesos",
+          "importancia": "Alta",
+          "motivo": "Medirá la capacidad del Tesoro para mantener tasas reales positivas y un rollover elevado."
+        }
+      ],
+      "agenda_historial": [
+        {
+          "fecha": "2026-11-20",
+          "titulo": "Licitación mensual de instrumentos a tasa fija en pesos",
+          "resumen": "El Tesoro colocó exitosamente un nuevo tramo de LECAPs con tasas de corte alineadas a la desaceleración inflacionaria esperada. La demanda superó holgadamente el monto ofrecido, permitiendo al fisco estirar duration y convalidar tasas reales levemente decrecientes. Los bancos y fondos comunes de inversión canalizaron gran parte de su liquidez hacia estos activos ante la atractiva relación riesgo-retorno. Como conclusión, la licitación consolidó la curva en pesos a tasa fija como el principal instrumento de esterilización y financiamiento del sector público."
+        }
+      ]
+    },
+    {
+      "nombre": "Estado Nacional (Ajustado CER)",
+      "ticker": "TX26 / TZX26",
+      "tipo": "estado",
+      "perfil": "bono_pesos_cer",
+      "momento_precio": null,
+      "fundamentales": null,
+      "situacion_propia": {
+        "estado": "verde",
+        "motivo": "Ofrecen cobertura frente a la inercia inflacionaria, operando con alta aceptación en las carteras institucionales."
+      },
+      "noticias": [],
+      "agenda_proxima": [
+        {
+          "fecha": "2027-01-15",
+          "titulo": "Actualización de coeficientes CER por publicación de inflación",
+          "importancia": "Media",
+          "motivo": "Determinará el ajuste de capital para los títulos indexados vigentes."
+        }
+      ],
+      "agenda_historial": [
+        {
+          "fecha": "2026-09-30",
+          "titulo": "Reestructuración y manejo de curva de deuda en pesos ajustada por CER",
+          "resumen": "El Ministerio de Economía ejecutó una operación de conversión de títulos CER de cortísimo plazo hacia tramos más largos, descomprimiendo el perfil de vencimientos del trimestre. La operatoria contó con una alta aceptación de los creadores de mercado, quienes reconfiguraron sus carteras buscando cobertura inflacionaria de mediano plazo. Las tasas de corte se ubicaron en niveles positivos sobre la inflación pasada, reflejando el costo del fondeo soberano indexado. En conclusión, la operación aportó previsibilidad financiera al Tesoro nacional en su gestión de pasivos en pesos."
+        }
+      ]
+    }
+  ],
+  "ultima_actualizacion_iso": "2026-12-30T23:40:05.492Z",
   "dolares": {
     "oficial": {
       "compra": 1605,
@@ -348,258 +591,8 @@
     {
       "fecha": "2026-12-30",
       "puntaje": 62,
-      "resumen_corto": "La baja inflacionaria y el superávit fiscal sostienen el rumbo, pero persisten desafíos en la acumulación de reservas y el contexto externo."
+      "resumen_corto": "El mercado opera con cautela ante el reciente endurecimiento de la Fed y los desafíos de reservas proyectados para 2027."
     }
   ],
-  "activos": [
-    {
-      "nombre": "YPF",
-      "ticker": "YPF",
-      "tipo": "empresa",
-      "perfil": "energia",
-      "momento_precio": {
-        "precio_actual": 38.03,
-        "min_52s": 30.7,
-        "max_52s": 57.87,
-        "moneda": "USD"
-      },
-      "fundamentales": {
-        "valor_libros": null,
-        "ratio_endeudamiento": null,
-        "interpretacion": "En el sector energético son habituales niveles moderados de endeudamiento para fondear proyectos intensivos en capital. Sin datos nuevos en el corte, se preserva la prudencia analítica."
-      },
-      "situacion_propia": {
-        "estado": "verde",
-        "motivo": "La compañía mantiene un sólido avance operativo en Vaca Muerta y una disciplina financiera valorada por el mercado."
-      },
-      "noticias": [
-        {
-          "fecha": "2026-10-16",
-          "titular": "Las millonarias deudas de Flybondi: le debe a YPF, Google, Mercado Libre, y hasta a la Copa Argentina",
-          "tipo": "Deuda",
-          "resumen": "Trascendió el listado de acreedores de la aerolínea low cost, figurando la petrolera nacional entre las empresas afectadas por pasivos comerciales.",
-          "impacto": "Neutral"
-        },
-        {
-          "fecha": "2025-10-30",
-          "titular": "YPF pagó u$s 25,2 millones por el 50% de Refinor",
-          "tipo": "Inversiones",
-          "resumen": "La petrolera concretó la adquisición de la mitad accionaria de Refinor en el marco de su estrategia de optimización de activos industriales.",
-          "impacto": "Positivo"
-        }
-      ],
-      "agenda_proxima": [
-        {
-          "fecha": "2027-03-10",
-          "titulo": "Presentación de Resultados del Q4 2026",
-          "importancia": "Alta",
-          "motivo": "Permitirá evaluar el cierre anual de producción, EBITDA y el nivel de apalancamiento de la compañía."
-        }
-      ],
-      "agenda_historial": [
-        {
-          "fecha": "2026-11-10",
-          "titulo": "Presentación de Resultados del Tercer Trimestre 2026",
-          "resumen": "YPF reportó un sólido balance trimestral con un incremento significativo en su EBITDA ajustado, impulsado por la mayor productividad en los pozos no convencionales de Vaca Muerta y una eficiente gestión de costos operativos. La compañía destacó una reducción en su ratio de endeudamiento neto sobre EBITDA, lo que fortalece su perfil crediticio internacional. Los analistas valoraron positivamente la disciplina financiera y la focalización de capital en los bloques de mayor rendimiento. Como conclusión, el informe reafirmó la confianza del mercado en la estrategia corporativa orientada a la transformación exportadora de energía."
-        }
-      ]
-    },
-    {
-      "nombre": "Grupo Financiero Galicia",
-      "ticker": "GGAL",
-      "tipo": "empresa",
-      "perfil": "financiera",
-      "momento_precio": {
-        "precio_actual": 31.48,
-        "min_52s": 24.66,
-        "max_52s": 58.14,
-        "moneda": "USD"
-      },
-      "fundamentales": {
-        "valor_libros": null,
-        "ratio_endeudamiento": null,
-        "interpretacion": "En el sector financiero, un pasivo elevado es estructural ya que incluye los depósitos del público; la clave radica en la calidad de la cartera y la morosidad."
-      },
-      "situacion_propia": {
-        "estado": "amarillo",
-        "motivo": "Los indicadores de morosidad y los márgenes financieros enfrentan un entorno desafiante ante la adaptación a las nuevas tasas."
-      },
-      "noticias": [
-        {
-          "fecha": "2026-10-14",
-          "titular": "¿Oportunidad o trampa de valor?: El dilema de invertir en Grupo Galicia de cara a 2026",
-          "tipo": "Inversiones",
-          "resumen": "Analistas del mercado evalúan el atractivo de la entidad financiera frente a los vaivenes macroeconómicos y la evolución del crédito privado.",
-          "impacto": "Neutral"
-        },
-        {
-          "fecha": "2026-03-05",
-          "titular": "Galicia reporta pérdida neta mayor a la esperada en el cuarto trimestre y sube la morosidad",
-          "tipo": "Balance",
-          "resumen": "El balance trimestral reflejó un incremento en los indicadores de irregularidad de cartera y un resultado neto presionado por costos operativos.",
-          "impacto": "Negativo"
-        }
-      ],
-      "agenda_proxima": [
-        {
-          "fecha": "2027-03-08",
-          "titulo": "Presentación de Resultados Financieros Q4 2026",
-          "importancia": "Alta",
-          "motivo": "Clave para analizar la calidad de cartera, el costo de los depósitos y la evolución de la rentabilidad sobre el patrimonio."
-        }
-      ],
-      "agenda_historial": [
-        {
-          "fecha": "2026-11-05",
-          "titulo": "Resultados Financieros del Q3 2026",
-          "resumen": "Grupo Financiero Galicia presentó un balance trimestral sólido, reflejando una recuperación gradual en el volumen de préstamos al sector privado en términos reales. La rentabilidad sobre el patrimonio neto (ROE) se mantuvo en niveles saludables, apoyada en una prudente gestión de activos y pasivos financieros frente al nuevo contexto de tasas. La baja morosidad continuó siendo un pilar fundamental, evidenciando la robustez de los deudores corporativos e individuos. En conclusión, el desempeño trimestral consolidó el atractivo del papel como vehículo principal de exposición al sistema financiero argentino."
-        }
-      ]
-    },
-    {
-      "nombre": "Mercado Libre",
-      "ticker": "MELI",
-      "tipo": "empresa",
-      "perfil": "tecnologia",
-      "momento_precio": {
-        "precio_actual": 1465.02,
-        "min_52s": 1333.54,
-        "max_52s": 2342,
-        "moneda": "USD"
-      },
-      "fundamentales": {
-        "valor_libros": null,
-        "ratio_endeudamiento": null,
-        "interpretacion": "En empresas tecnológicas, el precio sobre valor libros suele ser elevado debido al valor intangible de su plataforma y su alto potencial de crecimiento escalable."
-      },
-      "situacion_propia": {
-        "estado": "verde",
-        "motivo": "La compañía mantiene un liderazgo indiscutido en comercio electrónico y servicios fintech a escala regional."
-      },
-      "noticias": [
-        {
-          "fecha": "2026-10-16",
-          "titular": "Las millonarias deudas de Flybondi: le debe a YPF, Google, Mercado Libre, y hasta a la Copa Argentina",
-          "tipo": "Deuda",
-          "resumen": "La plataforma tecnológica figura entre los acreedores comerciales afectados por los pasivos de la aerolínea low cost.",
-          "impacto": "Neutral"
-        }
-      ],
-      "agenda_proxima": [
-        {
-          "fecha": "2027-02-24",
-          "titulo": "Presentación de Resultados Q4 2026",
-          "importancia": "Alta",
-          "motivo": "Medirá el volumen de transacciones (GMV), la expansión de Mercado Pago y la rentabilidad consolidada regional."
-        }
-      ],
-      "agenda_historial": [
-        {
-          "fecha": "2026-11-02",
-          "titulo": "Presentación de Balances Q3 2026",
-          "resumen": "Mercado Libre reportó ingresos récord superando las estimaciones del mercado, con un crecimiento acelerado tanto en su división de e-commerce como en la unidad fintech. La expansión del margen operativo demostró la eficiencia de su red logística y la madurez de su modelo de monetización publicitaria. Mercado Pago continuó expandiendo su base de usuarios activos con una sólida adopción de créditos y productos de inversión. En conclusión, el trimestre ratificó la ventaja competitiva estructural de la compañía en el mercado tecnológico regional."
-        }
-      ]
-    },
-    {
-      "nombre": "Estado Nacional (Deuda USD)",
-      "ticker": "AL30 / GD30",
-      "tipo": "estado",
-      "perfil": "bono_usd",
-      "momento_precio": null,
-      "fundamentales": null,
-      "situacion_propia": {
-        "estado": "amarillo",
-        "motivo": "Los títulos soberanos operan condicionados por el nivel de riesgo país en 791 puntos y las exigencias de reservas."
-      },
-      "noticias": [
-        {
-          "fecha": "2026-12-20",
-          "titular": "El FMI alertó por las reservas y las tensiones electorales en 2027",
-          "tipo": "Deuda",
-          "resumen": "El organismo internacional remarcó la necesidad de robustecer el colchón de reservas de cara a los próximos vencimientos soberanos.",
-          "impacto": "Negativo"
-        },
-        {
-          "fecha": "2026-12-15",
-          "titular": "El FMI celebró baja de inflación, pero advirtió a Caputo que debe sumar más reservas",
-          "tipo": "Deuda",
-          "resumen": "Se destacó el éxito en el ancla fiscal y de precios, señalando como prioridad la acumulación de divisas para calmar al mercado de deuda.",
-          "impacto": "Neutral"
-        }
-      ],
-      "agenda_proxima": [
-        {
-          "fecha": "2027-01-09",
-          "titulo": "Pago de servicios de renta y amortización de títulos soberanos",
-          "importancia": "Alta",
-          "motivo": "Primer test financiero importante del año para ratificar el cumplimiento puntual de los compromisos en moneda extranjera."
-        }
-      ],
-      "agenda_historial": [
-        {
-          "fecha": "2026-07-09",
-          "titulo": "Cumplimiento exitoso del pago semestral de deuda soberana en moneda extranjera",
-          "resumen": "El Estado Nacional efectivizó en tiempo y forma el pago de intereses y capital correspondiente a los títulos Globales y Bonares por más de USD 4.000 millones. La operación se realizó utilizando recursos propios acumulados mediante el superávit fiscal y compras estratégicas de divisas, disipando los temores de incumplimiento que persistían en sectores del mercado. Este cumplimiento estricto funcionó como catalizador para mejorar la cotización de los bonos y reducir transitoriamente el riesgo país. En conclusión, el evento reafirmó la voluntad de pago de la administración y mejoró marginalmente las condiciones de acceso crediticio."
-        }
-      ]
-    },
-    {
-      "nombre": "Estado Nacional (Tasa Fija ARS)",
-      "ticker": "LECAP",
-      "tipo": "estado",
-      "perfil": "bono_pesos_tf",
-      "momento_precio": null,
-      "fundamentales": null,
-      "situacion_propia": {
-        "estado": "verde",
-        "motivo": "Las licitaciones del Tesoro continúan mostrando alta demanda y renovación completa de vencimientos."
-      },
-      "noticias": [],
-      "agenda_proxima": [
-        {
-          "fecha": "2027-01-20",
-          "titulo": "Licitación de Letras Capitalizables (LECAP)",
-          "importancia": "Alta",
-          "motivo": "Principal herramienta del Tesoro para renovar deuda en pesos y fijar la tasa de interés de corto plazo."
-        }
-      ],
-      "agenda_historial": [
-        {
-          "fecha": "2026-11-20",
-          "titulo": "Licitación mensual de instrumentos a tasa fija en pesos",
-          "resumen": "El Tesoro colocó exitosamente un nuevo tramo de LECAPs con tasas de corte alineadas a la desaceleración inflacionaria esperada. La demanda superó holgadamente el monto ofrecido, permitiendo al fisco estirar duration y convalidar tasas reales levemente decrecientes. Los bancos y fondos comunes de inversión canalizaron gran parte de su liquidez hacia estos activos ante la atractiva relación riesgo-retorno. Como conclusión, la licitación consolidó la curva en pesos a tasa fija como el principal instrumento de esterilización y financiamiento del sector público."
-        }
-      ]
-    },
-    {
-      "nombre": "Estado Nacional (Ajustado CER)",
-      "ticker": "TX26 / TZX26",
-      "tipo": "estado",
-      "perfil": "bono_pesos_cer",
-      "momento_precio": null,
-      "fundamentales": null,
-      "situacion_propia": {
-        "estado": "verde",
-        "motivo": "Ofrecen cobertura inflacionaria valorada por los inversores institucionales en un contexto de desaceleración de precios."
-      },
-      "noticias": [],
-      "agenda_proxima": [
-        {
-          "fecha": "2027-01-28",
-          "titulo": "Canje y licitación de bonos ajustados por CER",
-          "importancia": "Media",
-          "motivo": "Define las condiciones de cobertura y el costo de financiamiento indexado del Tesoro."
-        }
-      ],
-      "agenda_historial": [
-        {
-          "fecha": "2026-09-30",
-          "titulo": "Reestructuración y manejo de curva de deuda en pesos ajustada por CER",
-          "resumen": "El Ministerio de Economía ejecutó una operación de conversión de títulos CER de cortísimo plazo hacia tramos más largos, descomprimiendo el perfil de vencimientos del trimestre. La operatoria contó con una alta aceptación de los creadores de mercado, quienes reconfiguraron sus carteras buscando cobertura inflacionaria de mediano plazo. Las tasas de corte se ubicaron en niveles positivos sobre la inflación pasada, reflejando el costo del fondeo soberano indexado. En conclusión, la operación aportó previsibilidad financiera al Tesoro nacional en su gestión de pasivos en pesos."
-        }
-      ]
-    }
-  ],
-  "ultima_actualizacion_noticias_iso": "2026-12-29T20:45:47.096Z"
+  "ultima_actualizacion_noticias_iso": "2026-12-30T23:40:05.492Z"
 }
