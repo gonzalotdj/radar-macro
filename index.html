@@ -226,25 +226,7 @@
         <div class="flex flex-wrap gap-2 shrink-0">
           <button onclick="actualizarPreciosActivos()" class="text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-lg transition">↻ Precios</button>
           <button onclick="togglePanelAgregar()" class="text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg transition">+ Agregar</button>
-          <button onclick="togglePanelToken()" id="btn-config-gh" class="text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 px-3 py-1.5 rounded-lg transition">⚙ Conectar GitHub</button>
         </div>
-      </div>
-
-      <!-- Panel Token GitHub -->
-      <div id="panel-token" class="hidden bg-slate-900 border border-slate-700 rounded-xl p-4 space-y-3">
-        <div class="flex justify-between items-start gap-2">
-          <div>
-            <h3 class="text-sm font-semibold text-white">Conexión con GitHub (solo en este navegador)</h3>
-            <p class="text-xs text-slate-400 mt-0.5">Pegá tu <em>Fine-grained Personal Access Token</em> con permiso <code>Contents: Read and write</code> solo para <code>radar-macro</code>.</p>
-          </div>
-          <button onclick="togglePanelToken()" class="text-slate-400 hover:text-white text-sm">✕</button>
-        </div>
-        <div class="flex flex-col sm:flex-row gap-2">
-          <input type="password" id="input-gh-token" placeholder="github_pat_..." class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500" />
-          <button onclick="guardarTokenGH()" class="text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-lg">Guardar</button>
-          <button onclick="borrarTokenGH()" class="text-xs font-medium bg-slate-800 hover:bg-rose-900/50 text-slate-300 border border-slate-700 px-3 py-2 rounded-lg">Desconectar</button>
-        </div>
-        <p id="msg-token" class="text-xs text-slate-400"></p>
       </div>
 
       <!-- Panel Agregar Activo -->
@@ -300,14 +282,6 @@
           <button onclick="procesarNuevaEmpresa()" class="text-xs font-medium bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-lg transition">Guardar activo</button>
           <span id="msg-agregar" class="text-xs text-slate-300"></span>
         </div>
-        <div id="bloque-json-manual" class="hidden bg-slate-950 border border-slate-800 rounded-lg p-3 space-y-2">
-          <p class="text-[11px] text-slate-400">Copiá este bloque y pegalo al final de <code>empresas.json</code> (antes del <code>]</code>):</p>
-          <pre id="preview-json-manual" class="text-xs text-emerald-300 overflow-x-auto"></pre>
-          <div class="flex gap-2">
-            <button onclick="copiarJsonManual()" class="text-xs bg-slate-800 hover:bg-slate-700 text-white px-3 py-1 rounded">Copiar</button>
-            <a id="link-editar-gh" href="#" target="_blank" class="text-xs bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 px-3 py-1 rounded">Abrir empresas.json en GitHub &rarr;</a>
-          </div>
-        </div>
       </div>
 
       <!-- Filtros de categoría de activos -->
@@ -354,10 +328,9 @@
   </main>
 
   <script>
-    const GH_REPO = 'gonzalotdj/radar-macro';
-    const GH_TOKEN_KEY = 'gh_token_radar_macro';
     const GOOGLE_SHEETS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSzDWwOKxxaRjC_U1y0LUhq_ijBBgXLl_LSpRJ4QClz6oUDq8ciWgSiGFADBZXyVJvPJoLApyASb1q_/pub?gid=0&single=true&output=csv';
     const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwiIkEgP5vD8Gytf1hHFX1oeU1Vt7vvetCzGubCS7_9ayb02cdkHPNbIKORw-yNgbI3/exec';
+
     let DATA = null;
     let ALERTAS_EVALUADAS = [];
     let CHART_TERMOMETRO = null;
@@ -1166,48 +1139,13 @@
       `;
     }
 
-    // --- Gestión de Empresas en GitHub ---
-    function actualizarEstadoBtnGH() {
-      const btn = document.getElementById('btn-config-gh');
-      if (btn) btn.textContent = localStorage.getItem(GH_TOKEN_KEY) ? '✓ GitHub conectado' : '⚙ Conectar GitHub';
-    }
-    function togglePanelToken() { document.getElementById('panel-token').classList.toggle('hidden'); document.getElementById('msg-token').textContent = ''; }
-    function togglePanelAgregar() { document.getElementById('panel-agregar').classList.toggle('hidden'); document.getElementById('msg-agregar').textContent = ''; document.getElementById('bloque-json-manual').classList.add('hidden'); }
-    function guardarTokenGH() { const val = document.getElementById('input-gh-token').value.trim(); if (!val) return; localStorage.setItem(GH_TOKEN_KEY, val); document.getElementById('input-gh-token').value = ''; document.getElementById('msg-token').textContent = 'Token guardado.'; actualizarEstadoBtnGH(); }
-    function borrarTokenGH() { localStorage.removeItem(GH_TOKEN_KEY); document.getElementById('msg-token').textContent = 'Token eliminado.'; actualizarEstadoBtnGH(); }
-    function copiarJsonManual() { navigator.clipboard.writeText(document.getElementById('preview-json-manual').textContent); document.getElementById('msg-agregar').textContent = 'Copiado.'; }
-
-    async function modificarEmpresasGH(transformarLista, mensajeCommit) {
-      const token = localStorage.getItem(GH_TOKEN_KEY);
-      if (!token) throw new Error('NO_TOKEN');
-      const apiUrl = `https://api.github.com/repos/${GH_REPO}/contents/empresas.json`;
-      const getRes = await fetch(apiUrl, { headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json' } });
-      if (!getRes.ok) throw new Error('No se pudo leer empresas.json. Verificá tu token.');
-      const fileData = await getRes.json();
-      const lista = JSON.parse(decodeURIComponent(escape(atob(fileData.content.replace(/\n/g, '')))));
-      const nuevaLista = transformarLista(lista);
-      const nuevoBase64 = btoa(unescape(encodeURIComponent(JSON.stringify(nuevaLista, null, 2))));
-      const putRes = await fetch(apiUrl, {
-        method: 'PUT',
-        headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' },
-        body: JSON.stringify({ message: mensajeCommit, content: nuevoBase64, sha: fileData.sha })
-      });
-      if (!putRes.ok) throw new Error('Error al guardar en GitHub.');
+    // --- Gestión de Empresas vía Google Apps Script + PIN ---
+    function togglePanelAgregar() {
+      document.getElementById('panel-agregar').classList.toggle('hidden');
+      document.getElementById('msg-agregar').textContent = '';
     }
 
-    async function procesarNuevaEmpresa() {
-      const nombre = document.getElementById('nuevo-nombre').value.trim();
-      const ticker = document.getElementById('nuevo-ticker').value.trim().toUpperCase();
-      const tipo = document.getElementById('nuevo-tipo').value;
-      const perfil = document.getElementById('nuevo-perfil').value;
-      const categoria = document.getElementById('nuevo-categoria').value;
-      const msg = document.getElementById('msg-agregar');
-      if (!nombre || !ticker) { msg.textContent = 'Completá nombre y ticker.'; return; }
-
-      const nuevo = { nombre, ticker, tipo, perfil, categoria };
-      msg.textContent = 'Guardando...';
-      try {
-        async function enviarCambioEmpresas(payload) {
+    async function enviarCambioEmpresas(payload) {
       if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('PEGÁ_ACÁ')) {
         throw new Error('Falta pegar APPS_SCRIPT_URL en index.html.');
       }
@@ -1253,8 +1191,6 @@
         alert(err.message);
       }
     }
-      }
-    }
 
     function habilitarArrastre(id) {
       const el = document.getElementById(id);
@@ -1284,7 +1220,6 @@
       actualizarReloj();
       setInterval(actualizarReloj, 30000);
       verificarEstadoDia();
-      actualizarEstadoBtnGH();
       habilitarArrastre('timeline-calendario');
       try {
         const res = await fetch(`./datos.json?t=${Date.now()}`);
