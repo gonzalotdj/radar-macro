@@ -357,7 +357,7 @@
     const GH_REPO = 'gonzalotdj/radar-macro';
     const GH_TOKEN_KEY = 'gh_token_radar_macro';
     const GOOGLE_SHEETS_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSzDWwOKxxaRjC_U1y0LUhq_ijBBgXLl_LSpRJ4QClz6oUDq8ciWgSiGFADBZXyVJvPJoLApyASb1q_/pub?gid=0&single=true&output=csv';
-
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwiIkEgP5vD8Gytf1hHFX1oeU1Vt7vvetCzGubCS7_9ayb02cdkHPNbIKORw-yNgbI3/exec';
     let DATA = null;
     let ALERTAS_EVALUADAS = [];
     let CHART_TERMOMETRO = null;
@@ -1207,29 +1207,52 @@
       const nuevo = { nombre, ticker, tipo, perfil, categoria };
       msg.textContent = 'Guardando...';
       try {
-        await modificarEmpresasGH(lista => [...lista, nuevo], `Agregar ${nombre} (${ticker})`);
+        async function enviarCambioEmpresas(payload) {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.includes('PEGÁ_ACÁ')) {
+        throw new Error('Falta pegar APPS_SCRIPT_URL en index.html.');
+      }
+      const pin = prompt('Ingresá tu PIN de seguridad para confirmar:');
+      if (pin === null) throw new Error('Operación cancelada.');
+
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ ...payload, pin })
+      });
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'Error al guardar.');
+    }
+
+    async function procesarNuevaEmpresa() {
+      const nombre = document.getElementById('nuevo-nombre').value.trim();
+      const ticker = document.getElementById('nuevo-ticker').value.trim().toUpperCase();
+      const tipo = document.getElementById('nuevo-tipo').value;
+      const perfil = document.getElementById('nuevo-perfil').value;
+      const categoria = document.getElementById('nuevo-categoria').value;
+      const msg = document.getElementById('msg-agregar');
+      if (!nombre || !ticker) { msg.textContent = 'Completá nombre y ticker.'; return; }
+
+      const activo = { nombre, ticker, tipo, perfil, categoria };
+      msg.textContent = 'Guardando...';
+      try {
+        await enviarCambioEmpresas({ accion: 'agregar', activo });
         document.getElementById('nuevo-nombre').value = '';
         document.getElementById('nuevo-ticker').value = '';
-        msg.innerHTML = '✓ Guardado en <code>empresas.json</code>. Google Sheets y el tablero lo reflejarán automáticamente en la próxima sincronización (o corré <strong>Run workflow</strong>).';
+        msg.innerHTML = '✓ Guardado en <code>empresas.json</code>. Aparecerá en la próxima actualización (o corré <strong>Run workflow</strong>).';
       } catch (err) {
-        if (err.message === 'NO_TOKEN') {
-          document.getElementById('preview-json-manual').textContent = ',\n' + JSON.stringify(nuevo, null, 2);
-          document.getElementById('link-editar-gh').href = `https://github.com/${GH_REPO}/edit/main/empresas.json`;
-          document.getElementById('bloque-json-manual').classList.remove('hidden');
-          msg.textContent = 'Snippet generado.';
-        } else { msg.textContent = err.message; }
+        msg.textContent = err.message;
       }
     }
 
     async function eliminarActivo(nombre) {
       if (!confirm(`¿Seguro que querés eliminar "${nombre}" de tu lista de seguimiento?`)) return;
       try {
-        await modificarEmpresasGH(lista => lista.filter(e => e.nombre !== nombre), `Eliminar ${nombre}`);
-        alert(`"${nombre}" fue eliminado de empresas.json. Desaparecerá del tablero en la próxima actualización (y de Google Sheets automáticamente).`);
+        await enviarCambioEmpresas({ accion: 'eliminar', nombre });
+        alert(`"${nombre}" fue eliminado de empresas.json. Desaparecerá del tablero en la próxima actualización.`);
       } catch (err) {
-        if (err.message === 'NO_TOKEN') {
-          alert('Conectá tu token de GitHub (botón ⚙ Conectar GitHub) para eliminar activos directo desde acá, o borralo manualmente en empresas.json.');
-        } else { alert(err.message); }
+        alert(err.message);
+      }
+    }
       }
     }
 
