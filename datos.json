@@ -1,15 +1,15 @@
 {
-  "ultima_actualizacion": "2026-12-29",
-  "resumen_general": "La economía argentina transcurre el cierre de diciembre de 2026 con un ancla fiscal sólida y una inflación mensual desacelerada, aunque persisten desafíos en la acumulación de reservas y en el perfil de vencimientos externos. A nivel global, la decisión reciente de la Reserva Federal de subir la tasa de interés y mantener una postura cautelosa genera un entorno de mayor selectividad para los activos de riesgo.",
+  "ultima_actualizacion": "2026-12-30",
+  "resumen_general": "La economía argentina cierra el año con un ancla fiscal sólida y una inflación mensual contenida en la zona del 1,5%, mientras el FMI proyecta un crecimiento del 3% para 2027. En el plano internacional, los mercados globales operan con cautela ante la postura restrictiva de la Reserva Federal y los rendimientos elevados de los bonos del Tesoro estadounidense.",
   "analisis_diario": {
     "puntaje": 62,
-    "etiqueta": "Cautela externa y consolidación",
-    "resumen_corto": "Mercados locales atentos al frente cambiario y reservas, mientras el escenario global muestra tasas altas en EE. UU.",
-    "resumen": "El arranque de la última semana de diciembre encuentra a los mercados financieros y cambiarios argentinos operando con relativa calma, respaldados por un superávit fiscal financiero sostenido y una brecha cambiaria contenida en torno al 12%-15%. No obstante, los informes recientes del FMI y las advertencias sobre el nivel de reservas netas y los próximos vencimientos de deuda exigen una gestión monetaria sumamente disciplinada por parte del equipo económico.\n\nEn el plano internacional, la reciente decisión de la Reserva Federal de Estados Unidos de elevar la tasa de referencia y manifestar cautela frente a la persistencia inflacionaria global se refleja en rendimientos de los bonos del Tesoro a 10 años firmes por encima del 5% y un índice DXY fortalecido. Para la Argentina, este contexto externo de tasas restrictivas y commodities mixtas impone un desafío adicional en términos de competitividad cambiaria y costo de financiamiento soberano.\n\nA nivel corporativo y soberano, los inversores continúan calibrando sus carteras con una alta cobertura ante la proximidad del año electoral 2027 y la necesidad de despejar los compromisos externos. La dinámica del sector energético a través de Vaca Muerta sigue siendo el motor fundamental más robusto para generar divisas genuinas, compensando los menores saldos estacionales en la balanza de compras del Banco Central en este cierre de año."
+    "etiqueta": "Consolidación y cautela",
+    "resumen_corto": "La baja inflacionaria y el superávit fiscal sostienen el rumbo, pero persisten desafíos en la acumulación de reservas y el contexto externo.",
+    "resumen": "La economía argentina transita el cierre de 2026 apoyada en el ancla fiscal y una desaceleración de la inflación que marcó un 1,5% mensual en noviembre. Las proyecciones del FMI para 2027 anticipan un crecimiento del producto en torno al 3%, traccionado por la actividad general, aunque el organismo internacional advierte sobre la necesidad de fortalecer las reservas internacionales y monitorear de cerca los riesgos del año electoral.\n\nEn el plano financiero local, los dólares paralelos operan estables con una brecha contenida y el riesgo país se ubica en los 803 puntos básicos. No obstante, la acumulación neta de divisas por parte del Banco Central enfrenta la estacionalidad habitual de fin de año y los compromisos de deuda en moneda extranjera, lo que mantiene la atención de los analistas sobre la dinámica cambiaria.\n\nA nivel internacional, la Reserva Federal mantuvo una postura restrictiva con recientes subas de tasas para combatir una inflación persistente en EE. UU., impulsando los rendimientos de los bonos a 10 años por encima del 5%. Este escenario global adverso, sumado a un índice dólar firme, exige una gestión macroeconómica fina y disciplinada para sostener la estabilidad nominal alcanzada y asegurar los objetivos financieros de cara al próximo ejercicio."
   },
   "contexto_alertas": {
-    "fragilidad_reservas": "La capacidad de acumulación neta del Banco Central se encuentra limitada por la estacionalidad y los pagos de compromisos en moneda extranjera de fin de año, manteniendo la atención del mercado sobre las reservas netas.",
-    "fed_restrictiva": "La reciente suba de tasas por parte de la Reserva Federal y su sesgo restrictivo frente a la inflación en EE. UU. sostienen un rendimiento elevado en los bonos del Tesoro, condicionando las condiciones financieras globales."
+    "fragilidad_reservas": "La capacidad de acumulación neta del BCRA continúa condicionada por los compromisos de servicios de deuda y la estacionalidad adversa de fin de año.",
+    "fed_restrictiva": "La Reserva Federal mantiene tasas elevadas y una postura de cautela frente a la persistencia inflacionaria global, presionando los rendimientos en EE. UU."
   },
   "calendario_macro": [
     {
@@ -17,14 +17,14 @@
       "titulo": "Publicación del IPC de diciembre 2026",
       "entidad": "Argentina",
       "importancia": "Alta",
-      "motivo": "Permitirá confirmar si la inflación logra perforar nuevos pisos y consolidar la tendencia a la baja observada en los meses previos."
+      "motivo": "Permitirá confirmar si la inflación logra perforar nuevos pisos y consolidar la tendencia a la baja observada."
     },
     {
       "fecha": "2027-01-28",
       "titulo": "Próxima reunión de política monetaria de la FED",
       "entidad": "EE. UU.",
       "importancia": "Alta",
-      "motivo": "Definirá los siguientes pasos de la tasa de interés de referencia tras los aumentos preventivos adoptados ante la presión inflacionaria."
+      "motivo": "Definirá los siguientes pasos de la tasa de interés de referencia tras los aumentos adoptados ante la presión inflacionaria."
     },
     {
       "fecha": "2027-01-31",
@@ -220,10 +220,10 @@
       "nombre": "Riesgo País (EMBI+)",
       "region": "AR",
       "bloque": "Externo y Cambiario",
-      "valor": "791 puntos básicos",
+      "valor": "803 puntos básicos",
       "estado": "amarillo",
       "fuente": "J.P. Morgan",
-      "detalle": "El indicador soberano se ubica en 791 puntos según el último corte de la API."
+      "detalle": "El indicador soberano se ubica en 803 puntos según el último corte de la API."
     },
     {
       "id": "tasa_fed",
@@ -260,27 +260,27 @@
       "nombre": "Bonos del Tesoro EEUU 10 años",
       "region": "GLOBAL",
       "bloque": "Internacional",
-      "valor": "5.064%",
+      "valor": "5.056%",
       "estado": "amarillo",
       "fuente": "Yahoo Finance (^TNX)",
-      "detalle": "El rendimiento de los bonos soberanos de referencia a 10 años en EEUU opera en 5.064%."
+      "detalle": "El rendimiento de los bonos soberanos de referencia a 10 años en EEUU opera en 5.056%."
     },
     {
       "id": "dxy",
       "nombre": "Índice Dólar (DXY)",
       "region": "GLOBAL",
       "bloque": "Internacional",
-      "valor": "106.807 puntos",
+      "valor": "106.96 puntos",
       "estado": "verde",
       "fuente": "Yahoo Finance",
-      "detalle": "El índice dólar opera firme en 106.807 unidades frente a una canasta de monedas globales."
+      "detalle": "El índice dólar opera firme en 106.96 unidades frente a una canasta de monedas globales."
     },
     {
       "id": "commodities",
       "nombre": "Precios de commodities",
       "region": "GLOBAL",
       "bloque": "Internacional",
-      "valor": "Soja en 1260.25 USX, Brent en 86.94 USD",
+      "valor": "Soja en 1260 USX, Brent en 85.44 USD",
       "estado": "amarillo",
       "fuente": "Yahoo Finance",
       "detalle": "Cotizaciones internacionales de materias primas mixtas, con la soja firme y el petróleo operando estables."
@@ -290,10 +290,10 @@
       "nombre": "Tipo de cambio USD/BRL",
       "region": "GLOBAL",
       "bloque": "Internacional",
-      "valor": "5.6751 BRL por USD",
+      "valor": "5.7054 BRL por USD",
       "estado": "amarillo",
       "fuente": "Yahoo Finance",
-      "detalle": "El tipo de cambio en Brasil opera en 5.6751 reales por dólar."
+      "detalle": "El tipo de cambio en Brasil opera en 5.7054 reales por dólar."
     },
     {
       "id": "pmi_china",
@@ -310,10 +310,45 @@
       "nombre": "Índice de volatilidad VIX",
       "region": "GLOBAL",
       "bloque": "Internacional",
-      "valor": "15.52 puntos",
+      "valor": "16.82 puntos",
       "estado": "verde",
       "fuente": "Yahoo Finance (^VIX)",
-      "detalle": "La volatilidad en los mercados globales se mantiene en niveles bajos y estables en 15.52 puntos."
+      "detalle": "La volatilidad en los mercados globales se mantiene en niveles bajos y estables en 16.82 puntos."
+    }
+  ],
+  "ultima_actualizacion_iso": "2026-12-30T23:04:00.981Z",
+  "dolares": {
+    "oficial": {
+      "compra": 1605,
+      "venta": 1655
+    },
+    "blue": {
+      "compra": 1695,
+      "venta": 1715
+    },
+    "mep": {
+      "compra": 1641.4,
+      "venta": 1667.5
+    },
+    "cripto": {
+      "compra": 1747.28,
+      "venta": 1752.73
+    }
+  },
+  "historial_termometro": [
+    {
+      "fecha": "2026-12-27",
+      "puntaje": 68
+    },
+    {
+      "fecha": "2026-12-29",
+      "puntaje": 62,
+      "resumen_corto": "Mercados locales atentos al frente cambiario y reservas, mientras el escenario global muestra tasas altas en EE. UU."
+    },
+    {
+      "fecha": "2026-12-30",
+      "puntaje": 62,
+      "resumen_corto": "La baja inflacionaria y el superávit fiscal sostienen el rumbo, pero persisten desafíos en la acumulación de reservas y el contexto externo."
     }
   ],
   "activos": [
@@ -323,7 +358,7 @@
       "tipo": "empresa",
       "perfil": "energia",
       "momento_precio": {
-        "precio_actual": 38.08,
+        "precio_actual": 38.03,
         "min_52s": 30.7,
         "max_52s": 57.87,
         "moneda": "USD"
@@ -375,7 +410,7 @@
       "tipo": "empresa",
       "perfil": "financiera",
       "momento_precio": {
-        "precio_actual": 31.62,
+        "precio_actual": 31.48,
         "min_52s": 24.66,
         "max_52s": 58.14,
         "moneda": "USD"
@@ -427,7 +462,7 @@
       "tipo": "empresa",
       "perfil": "tecnologia",
       "momento_precio": {
-        "precio_actual": 1494.575,
+        "precio_actual": 1465.02,
         "min_52s": 1333.54,
         "max_52s": 2342,
         "moneda": "USD"
@@ -564,36 +599,6 @@
           "resumen": "El Ministerio de Economía ejecutó una operación de conversión de títulos CER de cortísimo plazo hacia tramos más largos, descomprimiendo el perfil de vencimientos del trimestre. La operatoria contó con una alta aceptación de los creadores de mercado, quienes reconfiguraron sus carteras buscando cobertura inflacionaria de mediano plazo. Las tasas de corte se ubicaron en niveles positivos sobre la inflación pasada, reflejando el costo del fondeo soberano indexado. En conclusión, la operación aportó previsibilidad financiera al Tesoro nacional en su gestión de pasivos en pesos."
         }
       ]
-    }
-  ],
-  "ultima_actualizacion_iso": "2026-12-29T20:45:47.096Z",
-  "dolares": {
-    "oficial": {
-      "compra": 1605,
-      "venta": 1655
-    },
-    "blue": {
-      "compra": 1700,
-      "venta": 1720
-    },
-    "mep": {
-      "compra": 1630.5,
-      "venta": 1652.7
-    },
-    "cripto": {
-      "compra": 1737.08,
-      "venta": 1740.93
-    }
-  },
-  "historial_termometro": [
-    {
-      "fecha": "2026-12-27",
-      "puntaje": 68
-    },
-    {
-      "fecha": "2026-12-29",
-      "puntaje": 62,
-      "resumen_corto": "Mercados locales atentos al frente cambiario y reservas, mientras el escenario global muestra tasas altas en EE. UU."
     }
   ],
   "ultima_actualizacion_noticias_iso": "2026-12-29T20:45:47.096Z"
